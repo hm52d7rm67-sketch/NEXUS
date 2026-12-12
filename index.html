@@ -1,440 +1,3362 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NEXUS</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1621;color:#e8eef5;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-button,input,textarea,select{font:inherit;color:inherit}
-button{background:linear-gradient(135deg,#2aa3ef,#7c5cff);border:0;border-radius:10px;padding:9px 13px;color:#fff;font-weight:600;cursor:pointer}
-button.ghost{background:#1e2c3a}
-input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2b3a4c;background:#17212b;outline:none}
-.muted{color:#7d8b99;font-size:13px}
-.err{color:#f87171;font-size:14px;min-height:18px;margin-top:8px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.card{background:#17212b;border-radius:14px;padding:14px;margin:10px}
-.logo{font-weight:900;letter-spacing:3px;font-size:30px;text-align:center;background:linear-gradient(90deg,#2aa3ef,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#app{flex:1;display:flex;flex-direction:column;min-height:0}
-.top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#17212b;border-bottom:1px solid #22303f;min-height:56px}
-.top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column}
-nav{display:flex;background:#17212b;border-top:1px solid #22303f;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:#7d8b99;border-radius:0;padding:12px 0;font-size:13px;font-weight:500}
-nav button.on{color:#2aa3ef}
-.item{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;border-bottom:1px solid #1e2c3a}
-.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
-.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:0}
-.rm{display:flex}.rm.out{justify-content:flex-end}
-.m{max-width:78%;padding:7px 11px;border-radius:14px;background:#182533}
-.m.out{background:#2b5278}
-.tm{font-size:11px;color:#7d8b99;text-align:right;margin-top:2px}
-.composer{display:flex;gap:6px;padding:10px;background:#17212b;border-top:1px solid #22303f}
-.composer textarea{resize:none;min-height:42px}
-.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:10px;background:#17212b}
-.gifts button{background:#1e2c3a;display:flex;flex-direction:column;align-items:center;gap:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
-.tile{background:#1e2c3a;border-radius:12px;padding:8px;text-align:center;font-size:12px}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1e2c3a;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
-.auth{margin:auto;width:min(380px,92vw);padding:20px}
-.auth form{display:grid;gap:10px;margin-top:12px}
-.tag{font-size:11px;background:#3b2f0b;color:#f5c542;padding:2px 6px;border-radius:8px;margin-left:4px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06080f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>NEXUS — Реальный Мессенджер, Соцсеть &amp; MIs Crypto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: '#06080f',
+            panel: '#0c111d',
+            card: '#121929',
+            borderc: '#1d2740',
+            neonCyan: '#00f0ff',
+            neonViolet: '#8b5cf6',
+            neonGold: '#fbbf24'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #06080f;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .selectable { user-select: text; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 240, 255, 0.65); }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(12, 17, 29, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 28, 46, 0.94), rgba(10, 15, 26, 0.96));
+      border: 1px solid rgba(0, 240, 255, 0.14);
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Animations */
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.55)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.9)); transform: scale(1.04); }
+    }
+    @keyframes floatItem {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+    .animate-float { animation: floatItem 3.2s ease-in-out infinite; }
+
+    .premium-ring {
+      background: conic-gradient(from 0deg, #00f0ff, #8b5cf6, #ec4899, #fbbf24, #00f0ff);
+      padding: 2.5px;
+      border-radius: 9999px;
+    }
+    .admin-ring {
+      background: conic-gradient(from 0deg, #fbbf24, #f59e0b, #fffbeb, #d97706, #fbbf24);
+      padding: 3px;
+      border-radius: 9999px;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+    }
+    .gold-shimmer {
+      background: linear-gradient(90deg, #f59e0b 0%, #fef08a 50%, #f59e0b 100%);
+      background-size: 200% auto;
+      animation: shimmer 3s linear infinite;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Chat Bubbles */
+    .msg-out {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .msg-in {
+      background: rgba(21, 29, 48, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .safe-pb {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
 </head>
-<body>
-<div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-// ---- настройки: только publishable-ключ, secret-ключ сюда не вставляется ----
-const SB_URL='https://cbzoqqqyohauazqjwwpq.supabase.co';
-const SB_KEY='sb_publishable_HZixB4Twn2CwPaT9YEGnMQ_z1sCUFJD';
-const ADMIN='evdo';
-const sb=supabase.createClient(SB_URL,SB_KEY);
-const A=document.getElementById('app');
+<body class="h-screen w-screen flex flex-col bg-obsidian text-slate-100">
 
-// ---- помощники ----
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const noEmoji=s=>String(s??'').replace(/[\p{Extended_Pictographic}‍️⃣]/gu,'');
-const tm=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
-const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
-const WEEK=7*24*3600*1000;
-const ageOf=it=>Date.now()-new Date(it.created_at).getTime();
-const canSell=it=>it.kind==='gift'?ageOf(it)<WEEK:ageOf(it)>=WEEK;
-const canTransfer=it=>it.kind==='nft'&&ageOf(it)>=WEEK;
-const daysLeft=ms=>Math.max(1,Math.ceil(ms/864e5));
-const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 45%)`};
-const avatar=p=>`<div class="av" style="background:${hue(p&&p.nick?p.nick:'?')}">${esc(((p&&(p.name||p.nick))||'?').charAt(0)).toUpperCase()}</div>`;
-const EC={name:'ECDH',namedCurve:'P-256'};
-const TE=new TextEncoder(),TD=new TextDecoder();
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  <!-- Full-screen Canvas for Gift Fireworks -->
+  <canvas id="fxCanvas"></canvas>
 
-// ---- рисунки подарков и NFT (без смайликов) ----
-const ART={
-  rose:'<circle cx="26" cy="22" r="9" fill="#e11d48"/><circle cx="38" cy="22" r="9" fill="#f43f5e"/><circle cx="32" cy="17" r="9" fill="#be123c"/><path d="M32 30v24" stroke="#15803d" stroke-width="3"/><path d="M32 44c-9-1-12-7-10-11 7 0 10 4 10 11z" fill="#22c55e"/><path d="M32 50c9-1 12-7 10-11-7 0-10 4-10 11z" fill="#16a34a"/>',
-  bear:'<circle cx="16" cy="16" r="7" fill="#a16207"/><circle cx="48" cy="16" r="7" fill="#a16207"/><circle cx="32" cy="34" r="20" fill="#b45309"/><circle cx="24" cy="30" r="2.8" fill="#111"/><circle cx="40" cy="30" r="2.8" fill="#111"/><ellipse cx="32" cy="41" rx="8" ry="6" fill="#fde68a"/><circle cx="32" cy="38.5" r="2.8" fill="#111"/>',
-  gem:'<path d="M16 24l16-14 16 14-16 28z" fill="#38bdf8"/><path d="M16 24h32M32 10l-8 14 8 28 8-28z" stroke="#0c4a6e" stroke-width="1.5" fill="none"/><path d="M24 24l8-14 8 14z" fill="#bae6fd" opacity=".6"/>',
-  rocket:'<path d="M32 6c9 6 12 18 10 30H22C20 24 23 12 32 6z" fill="#e2e8f0"/><circle cx="32" cy="24" r="5" fill="#2aa3ef"/><path d="M22 30l-8 8v6l8-4zM42 30l8 8v6l-8-4z" fill="#f43f5e"/><path d="M26 36q6 14 12 0z" fill="#fb923c"/>',
-  crown:'<path d="M8 46L4 18l14 12 14-18 14 18 14-12-4 28z" fill="#f5c542"/><rect x="8" y="46" width="48" height="7" rx="2" fill="#d97706"/><circle cx="4" cy="18" r="3" fill="#f5c542"/><circle cx="32" cy="10" r="3" fill="#f5c542"/><circle cx="60" cy="18" r="3" fill="#f5c542"/>',
-  nft_star:'<path d="M32 4l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z" fill="#f5c542"/>',
-  nft_moon:'<path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#cbd5e1"/>',
-  nft_heart:'<path d="M32 54C12 40 6 30 6 20a12 12 0 0 1 26-4 12 12 0 0 1 26 4c0 10-6 20-26 34z" fill="#f43f5e"/>',
-  nft_leaf:'<path d="M12 52C12 22 30 10 54 10c0 26-14 42-42 42z" fill="#22c55e"/><path d="M12 52L40 24" stroke="#14532d" stroke-width="2"/>',
-  nft_bolt:'<path d="M36 4L14 36h16l-4 24 24-34H34z" fill="#facc15"/>',
-  nft_crown:'<path d="M8 46L4 18l14 12 14-18 14 18 14-12-4 28z" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/><rect x="8" y="46" width="48" height="7" rx="2" fill="#b45309"/><circle cx="32" cy="32" r="4" fill="#7c3aed"/>',
-  nft_planet:'<circle cx="32" cy="32" r="16" fill="#38bdf8"/><ellipse cx="32" cy="32" rx="28" ry="8" fill="none" stroke="#f0abfc" stroke-width="3" transform="rotate(-20 32 32)"/>',
-  nft_diamond:'<path d="M16 24l16-14 16 14-16 28z" fill="#a78bfa"/><path d="M16 24h32" stroke="#4c1d95" stroke-width="1.5"/>',
-  nft_sun:'<circle cx="32" cy="32" r="12" fill="#fb923c"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M13 51l6-6M45 19l6-6" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>',
-  nft_comet:'<circle cx="44" cy="20" r="10" fill="#e0f2fe"/><path d="M36 28L8 56" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>'
-};
-const giftSVG=(id,s=64)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${ART[id]||''}</svg>`;
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-// ---- состояние ----
-const S={uid:null,me:null,tab:'chats',chat:null,chats:{},peers:{},msgs:[],plain:{},shared:{},keys:null,gifts:[],catalog:[],items:[],showGifts:false,viewUser:null,authMode:'login',authErr:''};
+  <!-- ========================================================= -->
+  <!-- AUTHENTICATION / REAL ACCOUNT REGISTRATION & LOGIN        -->
+  <!-- ========================================================= -->
+  <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05070c] overflow-y-auto">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-violet-600/15 blur-3xl"></div>
+    </div>
 
-// ---- шифрование: у каждого устройства своя пара ключей, публичный ключ хранится в профиле ----
-async function ensureKeys(){
-  const k='nexus_key_'+S.uid;
-  let j=null; try{j=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
-  if(!j){
-    const kp=await crypto.subtle.generateKey(EC,true,['deriveKey','deriveBits']);
-    j={priv:await crypto.subtle.exportKey('jwk',kp.privateKey),pub:await crypto.subtle.exportKey('jwk',kp.publicKey)};
-    localStorage.setItem(k,JSON.stringify(j));
-  }
-  S.keys=await crypto.subtle.importKey('jwk',j.priv,EC,false,['deriveKey','deriveBits']);
-  if(JSON.stringify(S.me.pub)!==JSON.stringify(j.pub)){
-    await sb.from('profiles').update({pub:j.pub}).eq('id',S.uid);
-    S.me.pub=j.pub;
-  }
-}
-async function sharedWith(id){
-  if(S.shared[id]) return S.shared[id];
-  const p=S.peers[id]; if(!p||!p.pub) return null;
-  const pk=await crypto.subtle.importKey('jwk',p.pub,EC,false,[]);
-  S.shared[id]=await crypto.subtle.deriveKey({name:'ECDH',public:pk},S.keys,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-  return S.shared[id];
-}
-const peerId=c=>c.members.find(x=>x!==S.uid);
-const peerOf=c=>S.peers[peerId(c)]||null;
-async function open(m){
-  const c=S.chats[m.chat_id]; if(!c) return {text:'[нет чата]'};
-  const k=await sharedWith(peerId(c)); if(!k) return {text:'[нет ключа собеседника]'};
-  try{return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(m.iv)},k,unb64(m.enc))))}
-  catch(e){return {text:'[не расшифровано]'}}
-}
-async function seal(c,data){
-  const k=await sharedWith(peerId(c)); if(!k) throw new Error('У собеседника ещё нет ключа шифрования');
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,TE.encode(JSON.stringify(data)));
-  return {enc:b64(ct),iv:b64(iv)};
-}
+    <div class="glass-card relative w-full max-w-md rounded-3xl p-6 sm:p-8 z-10 my-auto">
+      <!-- Brand Logo SVG -->
+      <div class="flex flex-col items-center text-center mb-5">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-violet-600/20 border border-cyan-400/30 flex items-center justify-center mb-3 animate-pulse-glow">
+          <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="nxGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00f0ff"/>
+                <stop offset="100%" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+            <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" stroke="url(#nxGrad)" stroke-width="3" fill="rgba(0,240,255,0.08)"/>
+            <path d="M21 43V21L43 43V21" stroke="url(#nxGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-white to-violet-400 bg-clip-text text-transparent">
+          NEXUS
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Реальный мессенджер, соцсеть &amp; криптосеть MIs
+        </p>
+      </div>
 
-// ---- загрузка данных ----
-async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){toast(error.message);return null}return data??true}
-async function refreshMe(){const {data}=await sb.from('profiles').select('*').eq('id',S.uid).single();if(data)S.me=data}
-async function loadChats(){
-  const {data,error}=await sb.from('chats').select('*');
-  if(error){toast(error.message);return}
-  S.chats={};(data||[]).forEach(c=>S.chats[c.id]=c);
-  const ids=[...new Set(Object.values(S.chats).map(peerId))].filter(x=>x&&!S.peers[x]);
-  if(ids.length){const {data:ps}=await sb.from('profiles').select('id,nick,name,bio,pub,premium').in('id',ids);(ps||[]).forEach(p=>S.peers[p.id]=p)}
-}
-async function loadItems(){const {data}=await sb.from('items').select('*');S.items=data||[]}
-async function loadMeta(){
-  const [g,c]=await Promise.all([sb.from('gifts').select('*').order('price'),sb.from('nft_catalog').select('*').order('price')]);
-  S.gifts=g.data||[];S.catalog=c.data||[];
-}
-async function loadMsgs(){
-  const {data}=await sb.from('messages').select('*').eq('chat_id',S.chat).order('created_at');
-  S.msgs=data||[];
-  for(const m of S.msgs) if(!(m.id in S.plain)) S.plain[m.id]=await open(m);
-}
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-4">
+        <button id="tabLoginBtn" type="button" onclick="switchAuthTab('login')" class="py-2 text-xs sm:text-sm font-semibold rounded-lg bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow transition">
+          Вход
+        </button>
+        <button id="tabRegBtn" type="button" onclick="switchAuthTab('register')" class="py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition">
+          Регистрация
+        </button>
+      </div>
 
-// ---- вход и регистрация ----
-async function enter(uid){
-  if(S.uid===uid&&S.me) return;
-  S.uid=uid;
-  let {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();
-  if(error&&error.code!=='PGRST116'){S.authErr='Ошибка базы: '+error.message+'. Проверьте, выполнен ли SQL в Supabase';S.uid=null;render();return}
-  if(!data){
-    // профиля ещё нет: создаём его сами (например, если триггер не сработал)
-    const {data:{user}}=await sb.auth.getUser();
-    const nick=(user&&user.user_metadata&&user.user_metadata.nick)||((user&&user.email)||'user').split('@')[0];
-    const ins=await sb.from('profiles').insert({id:uid,nick,name:nick}).select('*').single();
-    if(ins.error){S.authErr='Не удалось создать профиль: '+ins.error.message;S.uid=null;render();return}
-    data=ins.data;
-  }
-  S.me=data;
-  await ensureKeys();
-  await Promise.all([loadChats(),loadItems(),loadMeta()]);
-  subscribe();
-  render();
-}
-async function doAuth(f){
-  const nick=f.nick.value.trim().toLowerCase(), pass=f.pass.value;
-  S.authErr='';
-  if(!/^[a-z0-9_]{3,20}$/.test(nick)){S.authErr='Ник: 3–20 символов a-z, 0-9, _';return render()}
-  if(S.authMode==='reg'){
-    if(pass.length<6){S.authErr='Пароль короче 6 символов';return render()}
-    if(pass!==f.pass2.value){S.authErr='Пароли не совпадают';return render()}
-    const {data,error}=await sb.auth.signUp({email:nick+'@nexus.local',password:pass,options:{data:{nick,name:nick}}});
-    if(error){S.authErr=error.message;return render()}
-    if(!data.session){S.authErr='Аккаунт создан, но нужен вход. Отключите подтверждение почты в Supabase';return render()}
-  }else{
-    const {error}=await sb.auth.signInWithPassword({email:nick+'@nexus.local',password:pass});
-    if(error){S.authErr=/not confirmed/i.test(error.message)?'Почта не подтверждена: отключите Confirm email в Supabase':'Вход не удался: '+error.message;return render()}
-  }
-}
-function authHTML(){
-  const reg=S.authMode==='reg';
-  return `<div class="auth"><div class="logo">NEXUS</div>
-  <div class="row" style="justify-content:center;margin-top:14px"><button class="${reg?'ghost':''}" data-a="mode" data-m="login">Вход</button><button class="${reg?'':'ghost'}" data-a="mode" data-m="reg">Регистрация</button></div>
-  <form data-f="auth"><input name="nick" placeholder="Никнейм (a-z, 0-9, _)" autocomplete="username" required>
-  <input name="pass" type="password" placeholder="Пароль" autocomplete="${reg?'new-password':'current-password'}" required>
-  ${reg?'<input name="pass2" type="password" placeholder="Повторите пароль" required>':''}
-  <button>${reg?'Создать аккаунт':'Войти'}</button></form>
-  <div class="err">${esc(S.authErr)}</div></div>`;
-}
+      <!-- Auth Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="regNameGroup" class="hidden">
+          <label class="block text-xs font-medium text-slate-400 mb-1">Ваше имя (будет видно друзьям)</label>
+          <input id="authDisplayName" type="text" placeholder="Например: Алексей" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-cyan-400 transition" />
+        </div>
 
-// ---- живые обновления ----
-let subbed=false;
-function subscribe(){
-  if(subbed) return; subbed=true;
-  sb.channel('nexus')
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{
-      const m=p.new; if(S.msgs.some(x=>x.id===m.id)) return;
-      if(!S.chats[m.chat_id]) await loadChats();
-      if(m.chat_id===S.chat){S.msgs.push(m);S.plain[m.id]=await open(m);paintMsgs()}
-      if(S.tab!=='chat') render();
-    })
-    .on('postgres_changes',{event:'*',schema:'public',table:'items'},async()=>{await loadItems();if(S.tab!=='chat')render()})
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'chats'},async()=>{await loadChats();if(S.tab==='chats')render()})
-    .subscribe();
-}
-function paintMsgs(){const el=$('msgs');if(el){el.innerHTML=msgsHTML();el.scrollTop=el.scrollHeight}}
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Уникальный @username (по нему вас найдёт друг)</label>
+          <input id="authUsername" type="text" required placeholder="Например: evdo или alex" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-cyan-400 transition" />
+        </div>
 
-// ---- экраны ----
-function render(){
-  if(!S.uid||!S.me){A.innerHTML=authHTML();return}
-  const admin=S.me.nick===ADMIN;
-  const tabs=[['chats','Чаты'],['market','Маркет'],['wallet','Кошелёк'],['profile','Профиль']];
-  if(admin) tabs.push(['admin','Админ']);
-  let body;
-  switch(S.tab){
-    case 'chat': body=chatHTML(); break;
-    case 'market': body=marketHTML(); break;
-    case 'wallet': body=walletHTML(); break;
-    case 'profile': body=profileHTML(S.viewUser||S.uid); break;
-    case 'admin': body=admin?adminHTML():chatsHTML(); break;
-    default: body=chatsHTML();
-  }
-  A.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;min-height:0">${body}</div>
-  <nav>${tabs.map(([t,l])=>`<button class="${(S.tab===t||(S.tab==='chat'&&t==='chats'))?'on':''}" data-a="tab" data-t="${t}">${l}</button>`).join('')}</nav>`;
-  const el=$('msgs'); if(el) el.scrollTop=el.scrollHeight;
-}
-function chatsHTML(){
-  const list=Object.values(S.chats).map(c=>({c,p:peerOf(c)})).filter(x=>x.p)
-    .map(({c,p})=>`<div class="item" data-a="openchat" data-c="${esc(c.id)}">${avatar(p)}<div><b>${esc(p.name||p.nick)}</b><div class="muted">@${esc(p.nick)}</div></div></div>`).join('');
-  return `<div class="top"><b>NEXUS</b><span class="muted">${S.me.bal} NEX · ${S.me.mis} MIs</span></div>
-  <main><div class="card"><input id="q" placeholder="Найти человека по нику" autocomplete="off"></div>
-  <div id="results"></div>
-  <div class="muted" style="padding:8px 12px">Чаты</div>
-  ${list||'<p class="muted" style="padding:12px">Чатов пока нет. Найдите человека по нику.</p>'}</main>`;
-}
-function msgsHTML(){
-  if(!S.msgs.length) return '<p class="muted" style="text-align:center;padding:20px">Сообщений пока нет</p>';
-  return S.msgs.map(m=>{
-    const d=S.plain[m.id]||{}, mine=m.sender===S.uid;
-    const body=d.gift?`<div style="text-align:center">${giftSVG(d.gift,64)}<div class="muted">${esc((S.gifts.find(g=>g.gid===d.gift)||{}).name||'Подарок')}</div></div>`
-      :`<div>${esc(noEmoji(d.text||''))}</div>`;
-    return `<div class="rm ${mine?'out':''}"><div class="m ${mine?'out':''}">${body}<div class="tm">${tm(m.created_at)}</div></div></div>`;
-  }).join('');
-}
-function giftsPanel(){
-  return `<div class="gifts">${S.gifts.map(g=>`<button data-a="gift" data-g="${esc(g.gid)}">${giftSVG(g.gid,40)}${esc(g.name)}<span class="muted">${g.price} NEX</span></button>`).join('')}</div>`;
-}
-function chatHTML(){
-  const c=S.chats[S.chat], p=c?peerOf(c):null;
-  return `<div class="top"><button class="ghost" data-a="back">Назад</button><b>${esc((p&&(p.name||p.nick))||'Чат')}</b><button class="ghost" data-a="gifts">Подарок</button></div>
-  <div class="msgs" id="msgs">${msgsHTML()}</div>
-  ${S.showGifts?giftsPanel():''}
-  <form class="composer" data-f="send"><textarea name="text" rows="1" placeholder="Сообщение (без смайликов)" required></textarea><button>Отправить</button></form>`;
-}
-function marketHTML(){
-  const mine=S.items.filter(i=>i.owner===S.uid);
-  const sale=S.items.filter(i=>i.listed&&i.owner!==S.uid&&canSell(i));
-  const shop=arr=>arr.map(n=>`<div class="row" style="justify-content:space-between;padding:8px 0"><div class="row">${giftSVG(n.gid,44)}<div><b>${esc(n.name)}</b><div class="muted">${n.price} ${n.cur}</div></div></div><button data-a="buynft" data-id="${esc(n.gid)}">Купить</button></div>`).join('');
-  const mineHTML=mine.map(it=>{
-    const st=it.kind==='gift'?(canSell(it)?`Можно продать ещё ${daysLeft(WEEK-ageOf(it))} дн.`:'Срок продажи истёк'):(canTransfer(it)?'Можно продать и передать':`Через ${daysLeft(WEEK-ageOf(it))} дн.`);
-    const act=it.listed?`<button class="ghost" data-a="unlist" data-id="${esc(it.id)}">Снять с продажи (${it.price} ${it.cur})</button>`
-      :(canSell(it)?`<form data-f="list" data-id="${esc(it.id)}" class="row" style="margin-top:6px"><input name="price" type="number" min="1" placeholder="Цена, ${it.cur}" style="width:150px"><button>Продать</button></form>`:'');
-    const tr=(canTransfer(it)&&!it.listed)?`<form data-f="transfer" data-id="${esc(it.id)}" class="row" style="margin-top:6px"><input name="to" placeholder="Ник получателя" style="width:180px"><button class="ghost">Передать</button></form>`:'';
-    return `<div style="padding:10px 0;border-bottom:1px solid #22303f"><div class="row">${giftSVG(it.gid,44)}<div style="flex:1"><b>${esc(it.name)}</b><span class="tag">${it.kind==='gift'?'подарок':'NFT'}</span><div class="muted">${st}</div></div></div>${act}${tr}</div>`;
-  }).join('')||'<p class="muted">Пока пусто</p>';
-  const saleHTML=sale.map(it=>`<div class="row" style="justify-content:space-between;padding:8px 0"><div class="row">${giftSVG(it.gid,44)}<div><b>${esc(it.name)}</b><div class="muted">${it.price} ${it.cur}</div></div></div><button data-a="buyitem" data-id="${esc(it.id)}">Купить</button></div>`).join('')||'<p class="muted">Ничего не продаётся</p>';
-  return `<div class="top"><b>Маркет</b></div><main>
-  <div class="card"><b>Магазин NFT</b>
-    <input id="nftFor" placeholder="Ник друга, чтобы подарить (пусто = себе)" autocomplete="off" style="margin:8px 0">
-    <p class="muted" style="margin-bottom:6px">Простые NFT покупаются за NEX, премиум за MIs. Продавать и передавать NFT можно через 7 дней после покупки.</p>
-    ${shop(S.catalog.filter(c=>c.cur==='NEX'))}
-    <div class="muted" style="margin-top:8px">Премиум, за MIs</div>
-    ${shop(S.catalog.filter(c=>c.cur==='MIs'))}
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Пароль</label>
+          <input id="authPassword" type="password" required placeholder="Введите пароль" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-cyan-400 transition" />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 font-bold text-sm text-white shadow-lg shadow-cyan-500/20 transition transform active:scale-[0.98]">
+          Войти в сеть NEXUS
+        </button>
+      </form>
+
+      <!-- Quick Access Accounts -->
+      <div class="mt-5 pt-4 border-t border-slate-800/80 space-y-2.5">
+        <p class="text-[11px] text-center text-slate-400 uppercase tracking-wider font-semibold">Быстрый вход в аккаунты</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="quickLogin('evdo', 'evdo_man51046')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-xs font-bold text-amber-300 transition">
+            <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/>
+            </svg>
+            <span>Админ: @evdo</span>
+          </button>
+          <button type="button" onclick="quickTestProfileLogin()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>Тест-Профиль (2500 MIs)</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-center text-slate-500 leading-relaxed">
+          Чтобы переписываться с другом с другого телефона: друг регистрирует свой @ник, а вы находите его в поиске чатов по @нику.
+        </p>
+      </div>
+
+      <!-- Live Server Status -->
+      <div class="mt-4 flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800/80 text-[11px]">
+        <div class="flex items-center gap-2 text-slate-300">
+          <span id="authSbDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="authSbText">Supabase Realtime: sb_publishable_ITyPr...</span>
+        </div>
+        <button type="button" onclick="openSqlModal()" class="text-cyan-400 hover:underline font-semibold">SQL и URL</button>
+      </div>
+    </div>
   </div>
-  <div class="card"><b>Мои подарки и NFT</b><p class="muted" style="margin:6px 0">Подарок можно продать только в первые 7 дней. NFT можно продать и передать через 7 дней после покупки.</p>${mineHTML}</div>
-  <div class="card"><b>Продаётся у других</b>${saleHTML}</div>
-  </main>`;
-}
-function walletHTML(){
-  return `<div class="top"><b>Кошелёк</b></div><main>
-  <div class="card"><div class="muted">NEX</div><div style="font-size:30px;font-weight:800;color:#f5c542">${S.me.bal}</div>
-    <div class="muted" style="margin-top:8px">MIs (внутренний токен, 1 NEX = 10 MIs)</div><div style="font-size:22px;font-weight:800;color:#7dd3fc">${S.me.mis}</div></div>
-  <div class="card"><b>Обмен NEX → MIs</b><form data-f="exchange" class="row" style="margin-top:8px"><input name="amt" type="number" min="1" placeholder="Сколько NEX" style="width:200px"><button>Обменять</button></form></div>
-  <div class="card"><b>Перевод</b><form data-f="transfer_money" style="display:grid;gap:8px;margin-top:8px">
-    <input name="to" placeholder="Ник получателя" autocomplete="off">
-    <select name="cur"><option value="NEX">NEX</option><option value="MIs">MIs</option></select>
-    <input name="amt" type="number" min="1" placeholder="Сумма"><button>Отправить</button></form></div>
-  </main>`;
-}
-function profileHTML(uid){
-  const own=uid===S.uid;
-  const p=own?S.me:S.peers[uid];
-  if(!p) return `<div class="top"><button class="ghost" data-a="back">Назад</button><b>Профиль</b></div><main><p class="muted" style="padding:20px">Загрузка…</p></main>`;
-  const its=S.items.filter(i=>i.owner===uid);
-  const showcase=its.length?`<div class="grid">${its.map(i=>`<div class="tile">${giftSVG(i.gid,48)}<div>${esc(i.name)}</div><div class="muted">${i.kind==='gift'?'подарок':'NFT'}</div></div>`).join('')}</div>`:'<p class="muted" style="margin-top:8px">Подарков и NFT пока нет</p>';
-  const actions=own
-    ?`<form data-f="profile" style="display:grid;gap:8px;margin-top:12px"><input name="dname" value="${esc(p.name||'')}" placeholder="Имя"><textarea name="bio" rows="2" placeholder="О себе">${esc(p.bio||'')}</textarea><button>Сохранить</button></form>
-      <div class="row" style="margin-top:12px"><button class="ghost" data-a="logout">Выйти</button></div>`
-    :`<div class="row" style="margin-top:12px"><button data-a="opendm" data-id="${esc(uid)}">Написать</button></div>`;
-  return `<div class="top"><button class="ghost" data-a="back">Назад</button><b>${esc(p.name||p.nick)}</b></div><main>
-  <div class="card">${avatar(p)}<h2 style="margin-top:8px">${esc(p.name||p.nick)}${p.premium?'<span class="tag">Premium</span>':''}</h2>
-  <div class="muted">@${esc(p.nick)}</div>${p.bio?`<p style="margin-top:8px">${esc(p.bio)}</p>`:''}
-  ${actions}
-  <div class="muted" style="margin-top:14px">Подарки и NFT</div>${showcase}</div></main>`;
-}
-function adminHTML(){
-  return `<div class="top"><b>Админ</b></div><main><div class="card"><b>Выдать валюту</b>
-  <form data-f="grant" style="display:grid;gap:8px;margin-top:8px"><input name="nick" placeholder="Ник"><select name="cur"><option value="NEX">NEX</option><option value="MIs">MIs</option></select><input name="amt" type="number" min="1" placeholder="Сумма"><button>Выдать</button></form></div></main>`;
-}
 
-// ---- действия ----
-async function openDM(pid){
-  if(!S.peers[pid]){const {data}=await sb.from('profiles').select('id,nick,name,bio,pub,premium').eq('id',pid).single();if(data)S.peers[pid]=data}
-  const id='dm_'+[S.uid,pid].sort().join('_');
-  if(!S.chats[id]){
-    const {error}=await sb.from('chats').insert({id,type:'dm',members:[S.uid,pid]});
-    if(error&&!/duplicate|already/i.test(error.message)){toast(error.message);return}
-    await loadChats();
-  }
-  S.chat=id; S.tab='chat'; S.showGifts=false;
-  await loadMsgs(); render();
-}
-async function sendData(data){
-  const c=S.chats[S.chat]; if(!c) return;
-  try{
-    const sealed=await seal(c,data);
-    const {data:row,error}=await sb.from('messages').insert({chat_id:S.chat,sender:S.uid,enc:sealed.enc,iv:sealed.iv}).select().single();
-    if(error) return toast(error.message);
-    if(row&&!S.msgs.some(x=>x.id===row.id)){S.msgs.push(row);S.plain[row.id]=data}
-    paintMsgs();
-  }catch(e){toast(e.message)}
-}
-async function sendGift(gid){
-  const c=S.chats[S.chat]; if(!c) return;
-  S.showGifts=false;
-  const id=await rpc('send_gift',{p_gid:gid,p_to:peerId(c)}); if(!id) return;
-  await sendData({gift:gid});
-  await refreshMe(); await loadItems();
-  toast('Подарок отправлен'); render();
-}
-async function buyNft(gid){
-  const nick=(($('nftFor')||{}).value||'').trim().toLowerCase();
-  let to=null;
-  if(nick){const {data}=await sb.from('profiles').select('id').eq('nick',nick).maybeSingle(); if(!data) return toast('Получатель не найден'); to=data.id}
-  if(!await rpc('buy_nft',{p_gid:gid,p_to:to})) return;
-  await refreshMe(); await loadItems(); toast(to?'NFT подарен':'Куплено'); render();
-}
-async function search(q){
-  q=q.trim().toLowerCase(); const el=$('results'); if(!el) return;
-  if(!q){el.innerHTML='';return}
-  const {data}=await sb.from('profiles').select('id,nick,name,bio,pub,premium').ilike('nick','%'+q+'%').neq('id',S.uid).limit(15);
-  (data||[]).forEach(p=>S.peers[p.id]=p);
-  el.innerHTML=(data||[]).map(p=>`<div class="item" data-a="opendm" data-id="${esc(p.id)}">${avatar(p)}<div><b>${esc(p.name||p.nick)}</b><div class="muted">@${esc(p.nick)}</div></div></div>`).join('')||'<p class="muted" style="padding:12px">Никого не найдено</p>';
-}
-async function idOf(nick){const {data}=await sb.from('profiles').select('id').eq('nick',nick.trim().toLowerCase()).maybeSingle();return data?data.id:null}
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION SHELL (PC 3-PANE + ANDROID MOBILE)       -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden h-full w-full flex flex-col md:flex-row overflow-hidden">
 
-// ---- события ----
-A.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-a]'); if(!b) return;
-  const d=b.dataset;
-  switch(d.a){
-    case 'mode': S.authMode=d.m; S.authErr=''; render(); break;
-    case 'tab': S.tab=d.t; S.viewUser=null; S.showGifts=false; if(d.t==='profile') S.viewUser=S.uid; render(); break;
-    case 'back': S.tab='chats'; S.chat=null; render(); break;
-    case 'openchat': S.chat=d.c; S.tab='chat'; await loadMsgs(); render(); break;
-    case 'opendm': await openDM(d.id); break;
-    case 'gifts': S.showGifts=!S.showGifts; render(); break;
-    case 'gift': await sendGift(d.g); break;
-    case 'buynft': await buyNft(d.id); break;
-    case 'buyitem': if(await rpc('buy_item',{p_item:d.id})){await refreshMe();await loadItems();toast('Куплено');render()} break;
-    case 'unlist': if(await rpc('unlist_item',{p_item:d.id})){await loadItems();render()} break;
-    case 'logout': await sb.auth.signOut(); break;
-  }
-});
-A.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const f=e.target, k=f.dataset.f;
-  if(k==='auth') return doAuth(f);
-  if(k==='send'){const t=noEmoji(f.text.value).trim(); f.text.value=''; if(t) sendData({text:t}); return}
-  if(k==='list'){
-    const p=Math.floor(+f.price.value); if(!(p>0)) return toast('Укажите цену');
-    if(await rpc('list_item',{p_item:f.dataset.id,p_price:p})){await loadItems();render();toast('Выставлено на продажу')}
-    return;
-  }
-  if(k==='transfer'){
-    const to=await idOf(f.to.value); if(!to) return toast('Получатель не найден');
-    if(await rpc('transfer_item',{p_item:f.dataset.id,p_to:to})){await loadItems();render();toast('Передано')}
-    return;
-  }
-  if(k==='transfer_money'){
-    const to=await idOf(f.to.value); if(!to) return toast('Получатель не найден');
-    if(await rpc('transfer_money',{p_to:to,p_cur:f.cur.value,p_amt:Math.floor(+f.amt.value)})){await refreshMe();render();toast('Отправлено')}
-    return;
-  }
-  if(k==='exchange'){
-    if(await rpc('exchange_mis',{p_amt:Math.floor(+f.amt.value)})){await refreshMe();render();toast('Обменяно')}
-    return;
-  }
-  if(k==='profile'){
-    const {error}=await sb.from('profiles').update({name:noEmoji(f.dname.value).trim().slice(0,40)||S.me.nick,bio:noEmoji(f.bio.value).slice(0,160)}).eq('id',S.uid);
-    if(error) toast(error.message); else {await refreshMe();render();toast('Сохранено')}
-    return;
-  }
-  if(k==='grant'){
-    if(await rpc('admin_grant',{p_nick:f.nick.value.trim().toLowerCase(),p_cur:f.cur.value,p_amt:Math.floor(+f.amt.value)})) toast('Выдано');
-  }
-});
-A.addEventListener('input',e=>{
-  const t=e.target;
-  if(t.id==='q'){search(t.value);return}
-  if(t.tagName==='INPUT'&&t.type!=='password'||t.tagName==='TEXTAREA'){
-    const v=noEmoji(t.value);
-    if(v!==t.value){t.value=v;toast('Смайлики запрещены: только текст и рисунки')}
-  }
-});
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.form&&e.target.form.dataset.f==='send'){
-    e.preventDefault(); e.target.form.requestSubmit();
-  }
-});
+    <!-- DESKTOP LEFT NAVIGATION RAIL -->
+    <aside class="hidden md:flex flex-col items-center justify-between w-20 py-5 bg-[#080c15] border-r border-slate-800/80 shrink-0 z-20">
+      <div class="flex flex-col items-center gap-5 w-full">
+        <!-- Brand Icon -->
+        <div onclick="switchMainSection('chats')" class="cursor-pointer w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-violet-600/20 border border-cyan-400/40 flex items-center justify-center hover:scale-105 transition" title="NEXUS">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" stroke="#00f0ff" stroke-width="4" fill="none"/>
+            <path d="M21 43V21L43 43V21" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
 
-// ---- запуск ----
-render();
-sb.auth.onAuthStateChange((ev,session)=>{
-  if(session){enter(session.user.id)}
-  else{S.uid=null;S.me=null;render()}
-});
-</script>
+        <!-- Navigation Buttons -->
+        <nav class="flex flex-col gap-2.5 w-full px-2.5">
+          <button onclick="switchMainSection('chats')" data-nav="chats" class="nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 transition relative">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span class="text-[10px] font-semibold">Чаты</span>
+            <span id="desktopUnreadBadge" class="hidden absolute top-1.5 right-2 w-2 h-2 rounded-full bg-cyan-400"></span>
+          </button>
+
+          <button onclick="switchMainSection('feed')" data-nav="feed" class="nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span class="text-[10px] font-semibold">Лента</span>
+          </button>
+
+          <button onclick="switchMainSection('wallet')" data-nav="wallet" class="nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+              <path d="M16 14h.01"/>
+              <path d="M2 10h20"/>
+            </svg>
+            <span class="text-[10px] font-semibold">MIs</span>
+          </button>
+
+          <button onclick="switchMainSection('profile')" data-nav="profile" class="nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="text-[10px] font-semibold">Профиль</span>
+          </button>
+
+          <button id="desktopAdminNavBtn" onclick="switchMainSection('admin')" data-nav="admin" class="hidden nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-amber-400 hover:bg-amber-500/10 border border-amber-500/30 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/>
+            </svg>
+            <span class="text-[10px] font-bold">Админ</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="flex flex-col items-center gap-3">
+        <button onclick="openSqlModal()" title="Настройка БД Supabase (SQL)" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-300 flex items-center justify-center transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+        </button>
+        <button onclick="openPremiumModal()" title="NEXUS Premium" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600/30 to-amber-500/30 border border-amber-400/40 flex items-center justify-center text-amber-300 hover:scale-105 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </button>
+        <button onclick="logoutUser()" title="Выйти из аккаунта" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: REAL-TIME CHATS & FRIEND SEARCH                -->
+    <!-- ========================================================= -->
+    <div id="sectionChats" class="flex-1 flex h-full overflow-hidden">
+      
+      <!-- Left Chat & Directory List -->
+      <div id="chatListPane" class="w-full md:w-80 lg:w-96 flex flex-col bg-[#0a0f1a] border-r border-slate-800/80 h-full shrink-0">
+        <!-- Top User Bar -->
+        <div class="p-3.5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="headerMiniAvatar" onclick="switchMainSection('profile')" class="cursor-pointer w-10 h-10 rounded-full overflow-hidden bg-slate-800 border border-cyan-400/40 shrink-0"></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="headerUsernameTitle" class="font-bold text-sm text-white truncate">@user</span>
+                <span id="headerRoleBadge" class="hidden px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">ADMIN</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span id="liveServerDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="liveServerLabel" class="text-emerald-400 font-medium truncate">Онлайн • Сервер активен</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openFindFriendModal()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold transition" title="Найти друга по @username">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
+                <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+              </svg>
+              <span>Друг</span>
+            </button>
+            <button onclick="openSqlModal()" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700" title="SQL БД">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Registered Users / Friends Strip -->
+        <div class="px-3 py-2.5 border-b border-slate-800/60">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Пользователи в сети</span>
+            <button onclick="syncUsersFromSupabase()" class="text-[10px] text-cyan-400 hover:underline font-semibold">Обновить</button>
+          </div>
+          <div id="onlineUsersStrip" class="flex items-center gap-3 overflow-x-auto pb-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="p-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="chatSearchInput" oninput="renderChatList()" type="text" placeholder="Поиск диалогов или @username..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          </div>
+        </div>
+
+        <!-- Conversations List -->
+        <div id="chatListContainer" class="flex-1 overflow-y-auto px-2 space-y-1 pb-20 md:pb-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Right Active Conversation Pane -->
+      <div id="activeChatPane" class="hidden md:flex flex-1 flex-col bg-[#060911] h-full relative">
+        <!-- Conversation Header -->
+        <div class="px-3 sm:px-5 py-3 glass border-b border-slate-800/80 flex items-center justify-between gap-2 z-10">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="closeMobileChat()" class="md:hidden p-2 -ml-1 rounded-xl text-slate-300 hover:bg-slate-800">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+
+            <div id="activeChatAvatar" onclick="openPeerProfileModal()" class="cursor-pointer w-10 h-10 rounded-full overflow-hidden bg-slate-800 shrink-0 border border-white/10"></div>
+            <div onclick="openPeerProfileModal()" class="cursor-pointer min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 id="activeChatTitle" class="font-bold text-sm sm:text-base text-white truncate">Общий канал NEXUS</h2>
+                <span id="activeChatAdminCrown" class="hidden text-amber-400 shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/></svg>
+                </span>
+                <span id="activeChatVerified" class="hidden text-cyan-400 shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l2.9 2.6 3.9-.3.9 3.8 3.3 2-1.5 3.6 1.5 3.6-3.3 2-.9 3.8-3.9-.3L12 22l-2.9-2.6-3.9.3-.9-3.8-3.3-2 1.5-3.6-1.5-3.6 3.3-2 .9-3.8 3.9.3L12 2zm-1.2 13.2l6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6z"/>
+                  </svg>
+                </span>
+              </div>
+              <p id="activeChatSubtitle" class="text-[11px] text-emerald-400 truncate">в сети • сквозная синхронизация</p>
+            </div>
+          </div>
+
+          <!-- Header Actions: Language Auto-Translate & Send Gift -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <select id="targetLangSelect" onchange="changeTranslateLang()" class="px-2 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-[11px] font-semibold text-cyan-300 focus:outline-none">
+              <option value="OFF">Перевод: ВЫКЛ</option>
+              <option value="RU">Перевод → RU</option>
+              <option value="EN">Перевод → EN</option>
+              <option value="BE">Перевод → BE</option>
+              <option value="ES">Перевод → ES</option>
+              <option value="DE">Перевод → DE</option>
+              <option value="FR">Перевод → FR</option>
+              <option value="JA">Перевод → JA</option>
+              <option value="ZH">Перевод → ZH</option>
+            </select>
+
+            <button onclick="openGiftModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-pink-500/20 hover:from-amber-500/30 hover:to-pink-500/30 border border-amber-400/40 text-xs font-bold text-amber-300 transition">
+              <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 12 20 22 4 22 4 12"/>
+                <rect x="2" y="7" width="20" height="5"/>
+                <line x1="12" y1="22" x2="12" y2="7"/>
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+              </svg>
+              <span>Подарок</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Scroll Container -->
+        <div id="messagesContainer" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/40 via-[#060911] to-[#060911]">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Reply Preview Bar (Hidden unless replying) -->
+        <div id="replyBar" class="hidden px-4 py-2 bg-slate-900/95 border-t border-cyan-500/30 flex items-center justify-between gap-2">
+          <div class="min-w-0 border-l-2 border-cyan-400 pl-2.5">
+            <p id="replyAuthorLabel" class="text-[11px] font-bold text-cyan-400">Ответ</p>
+            <p id="replyTextPreview" class="text-xs text-slate-300 truncate"></p>
+          </div>
+          <button type="button" onclick="cancelReply()" class="p-1 text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Message Input Bar -->
+        <div class="p-2.5 sm:p-3.5 glass border-t border-slate-800/80 mb-16 md:mb-0">
+          <form onsubmit="sendMessage(event)" class="flex items-center gap-2">
+            <!-- Attach Photo -->
+            <label class="cursor-pointer p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-cyan-400 transition shrink-0" title="Отправить фото">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <input type="file" accept="image/*" class="hidden" onchange="handleChatImageUpload(event)" />
+            </label>
+
+            <!-- Quick Transfer MIs in Chat -->
+            <button type="button" onclick="openQuickChatTransfer()" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-400 transition shrink-0" title="Перевести MIs в чате">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+              </svg>
+            </button>
+
+            <input id="messageInput" oninput="broadcastTypingStatus()" type="text" autocomplete="off" placeholder="Написать сообщение..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+
+            <button type="submit" class="p-2.5 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white font-semibold shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5 shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: REAL SOCIAL FEED (VK + INSTAGRAM WALL)         -->
+    <!-- ========================================================= -->
+    <div id="sectionFeed" class="hidden flex-1 h-full overflow-y-auto bg-[#060911] pb-24 md:pb-8">
+      <div class="max-w-2xl mx-auto p-4 sm:p-6 space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Лента NEXUS</h1>
+            <p class="text-xs text-slate-400">Публикации реальных пользователей в прямом эфире</p>
+          </div>
+          <button onclick="syncPostsFromSupabase()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
+            Обновить ленту
+          </button>
+        </div>
+
+        <!-- Create Post Composer -->
+        <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-start gap-3">
+            <div id="feedComposerAvatar" class="w-10 h-10 rounded-full overflow-hidden shrink-0"></div>
+            <textarea id="newPostText" rows="2" placeholder="Поделитесь новостью, идеей или мыслями о курсе MIs..." class="w-full bg-slate-900/80 border border-slate-800 rounded-2xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 resize-none"></textarea>
+          </div>
+          <div id="newPostImagePreviewBox" class="hidden relative rounded-2xl overflow-hidden border border-slate-700 max-h-64">
+            <img id="newPostImagePreview" src="" alt="Preview" class="w-full h-full object-cover" />
+            <button type="button" onclick="clearNewPostImage()" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/70 text-white hover:bg-rose-600 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <label class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-cyan-300 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span>Прикрепить фото</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePostImageSelect(event)" />
+            </label>
+            <button type="button" onclick="publishPost()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-xs sm:text-sm font-bold text-white shadow-lg transition">
+              Опубликовать
+            </button>
+          </div>
+        </div>
+
+        <!-- Feed Posts Container -->
+        <div id="feedPostsContainer" class="space-y-5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: CRYPTO WALLET (MIs & NEX COINS + LIVE CHART)   -->
+    <!-- ========================================================= -->
+    <div id="sectionWallet" class="hidden flex-1 h-full overflow-y-auto bg-[#060911] pb-24 md:pb-8">
+      <div class="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        <!-- Main Vault Card -->
+        <div class="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#121c33] via-[#171230] to-[#0b1120] border border-cyan-500/30 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+            <div>
+              <div class="flex items-center gap-2 text-xs font-semibold text-cyan-400 uppercase tracking-wider">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                  <polyline points="2 17 12 22 22 17"/>
+                  <polyline points="2 12 12 17 22 12"/>
+                </svg>
+                <span>NEXUS Crypto Vault</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-3">
+                <span id="walletMisBalance" class="text-3xl sm:text-4xl font-extrabold text-white">0.00</span>
+                <span class="text-lg font-bold text-cyan-400">MIs</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                ≈ $<span id="walletUsdValue">0.00</span> USDT • Звёзды: <span id="walletNexBalance" class="text-amber-300 font-bold">0</span> NEX
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openTransferModal()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+                </svg>
+                <span>Перевести другу</span>
+              </button>
+              <button onclick="openSwapModal()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs sm:text-sm transition">
+                <svg class="w-4 h-4 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                  <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+                <span>Обмен MIs/NEX</span>
+              </button>
+              <button onclick="stakeMineMis()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-semibold text-xs sm:text-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                <span>Стейкинг +15 MIs</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Canvas Market Chart for MIs / USDT -->
+          <div class="mt-6 pt-5 border-t border-white/10">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-slate-300 font-semibold">MIs / USDT Live Market</span>
+              <span id="liveMisPriceTag" class="text-emerald-400 font-bold">$2.64 (+14.8%)</span>
+            </div>
+            <div class="w-full h-28">
+              <canvas id="misMarketCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assets Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center">
+                <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 32 32" fill="none">
+                  <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="currentColor" stroke-width="2.5"/>
+                  <path d="M10 21V11L16 17L22 11V21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-sm text-white">MIs Token</h3>
+                <p class="text-xs text-slate-400">Основная криптовалюта NEXUS</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p id="assetMisAmount" class="font-bold text-sm text-white">0.00 MIs</p>
+              <p id="assetMisRate" class="text-[11px] text-emerald-400">$2.64 / MIs</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center">
+                <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-sm text-white">NEX Stars</h3>
+                <p class="text-xs text-slate-400">Внутренняя валюта подарков</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p id="assetNexAmount" class="font-bold text-sm text-amber-300">0 NEX</p>
+              <p class="text-[11px] text-slate-400">1 MIs = 10 NEX</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="glass-card rounded-3xl p-5">
+          <h3 class="font-bold text-base text-white mb-4">История операций в сети NEXUS</h3>
+          <div id="txHistoryList" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: PROFILE (BANNER + AVATAR + GIFTS SHOWCASE)     -->
+    <!-- ========================================================= -->
+    <div id="sectionProfile" class="hidden flex-1 h-full overflow-y-auto bg-[#060911] pb-24 md:pb-8">
+      <div class="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        
+        <div class="glass-card rounded-3xl overflow-hidden">
+          <!-- Profile Banner -->
+          <div id="profileBannerDisplay" class="relative h-40 sm:h-52 w-full bg-gradient-to-r from-cyan-900 via-violet-900 to-slate-900 bg-cover bg-center">
+            <label class="cursor-pointer absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Загрузить баннер</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleBannerUpload(event)" />
+            </label>
+          </div>
+
+          <!-- Avatar & Info -->
+          <div class="px-5 sm:px-7 pb-6 relative">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 sm:-mt-14 mb-4 gap-4">
+              <div class="relative inline-block">
+                <div id="profileAvatarRing" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full premium-ring">
+                  <div id="profileAvatarDisplay" class="w-full h-full rounded-full overflow-hidden bg-slate-900"></div>
+                </div>
+                <label class="cursor-pointer absolute bottom-0 right-0 p-2 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-lg transition" title="Загрузить аватарку">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                  </svg>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+                </label>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openPremiumModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 text-white font-bold text-xs shadow-lg transition">
+                  NEXUS Premium
+                </button>
+                <button onclick="toggleProfileEditForm()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+                  Редактировать профиль
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center flex-wrap gap-2">
+                <h2 id="profileDisplayName" class="text-xl sm:text-2xl font-extrabold text-white">Пользователь</h2>
+                <span id="profileAdminBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/50">
+                  <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/></svg>
+                  <span>Владелец / Суперадмин</span>
+                </span>
+                <span id="profilePremBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-400/50">
+                  <svg class="w-3.5 h-3.5 text-violet-400" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>PREMIUM</span>
+                </span>
+              </div>
+              <p id="profileHandle" class="text-xs sm:text-sm text-cyan-400 font-medium mt-0.5">@username</p>
+              <p id="profileBioText" class="text-sm text-slate-300 mt-3 selectable"></p>
+            </div>
+
+            <!-- Edit Form -->
+            <div id="profileEditForm" class="hidden mt-5 pt-5 border-t border-slate-800 space-y-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Отображаемое имя</label>
+                <input id="editNameInput" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">О себе (Bio)</label>
+                <textarea id="editBioInput" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Градиент-баннеры (если не загружено фото)</label>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="setPresetBanner('linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #0f172a 100%)')" class="w-12 h-7 rounded-lg border border-white/20" style="background: linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #0f172a 100%)"></button>
+                  <button type="button" onclick="setPresetBanner('linear-gradient(135deg, #d97706 0%, #9333ea 50%, #090d16 100%)')" class="w-12 h-7 rounded-lg border border-white/20" style="background: linear-gradient(135deg, #d97706 0%, #9333ea 50%, #090d16 100%)"></button>
+                  <button type="button" onclick="setPresetBanner('linear-gradient(135deg, #059669 0%, #0284c7 50%, #07090f 100%)')" class="w-12 h-7 rounded-lg border border-white/20" style="background: linear-gradient(135deg, #059669 0%, #0284c7 50%, #07090f 100%)"></button>
+                  <button type="button" onclick="setPresetBanner('linear-gradient(135deg, #e11d48 0%, #7c3aed 50%, #07090f 100%)')" class="w-12 h-7 rounded-lg border border-white/20" style="background: linear-gradient(135deg, #e11d48 0%, #7c3aed 50%, #07090f 100%)"></button>
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="saveProfileEdits()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">
+                  Сохранить в облаке
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Received Gifts Showcase -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-base text-white">Витрина полученных подарков</h3>
+              <p class="text-xs text-slate-400">Подарки, полученные от друзей и купленные в коллекции</p>
+            </div>
+            <button onclick="openGiftModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-300 transition">
+              + Открыть каталог
+            </button>
+          </div>
+          <div id="profileGiftsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: SUPERADMIN PANEL (evdo / evdo_man51046)        -->
+    <!-- ========================================================= -->
+    <div id="sectionAdmin" class="hidden flex-1 h-full overflow-y-auto bg-[#060911] pb-24 md:pb-8">
+      <div class="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        <div class="glass-card rounded-3xl p-6 border-amber-400/40 space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/></svg>
+              </div>
+              <div>
+                <h1 class="text-xl font-extrabold gold-shimmer">Панель Суперадмина NEXUS</h1>
+                <p class="text-xs text-slate-400">Аккаунт: <span class="text-amber-300 font-bold">@evdo</span> • Полное управление сетью</p>
+              </div>
+            </div>
+            <button onclick="openSqlModal()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-300 hover:bg-cyan-500/30 transition">
+              Настройка БД (SQL)
+            </button>
+          </div>
+
+          <!-- Grant MIs / NEX / Premium to Any User -->
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm text-cyan-400">Выдача криптовалюты MIs, NEX и Premium любому пользователю</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="adminTargetUser" type="text" placeholder="@username (пусто = себе)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              <input id="adminGrantAmount" type="number" value="5000" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              <select id="adminGrantType" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                <option value="MIS">MIs Token</option>
+                <option value="NEX">NEX Stars</option>
+                <option value="PREMIUM">Выдать PREMIUM</option>
+              </select>
+            </div>
+            <button onclick="adminExecuteGrant()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs transition">
+              Применить и отправить пользователю в реальном времени
+            </button>
+          </div>
+
+          <!-- Global Broadcast Alert from Admin -->
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm text-amber-300">Глобальное оповещение по всей сети NEXUS</h3>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="adminBroadcastText" type="text" placeholder="Введите объявление для всех онлайн-пользователей..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              <button onclick="adminSendGlobalBroadcast()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shrink-0">
+                Отправить всем
+              </button>
+            </div>
+          </div>
+
+          <!-- Registered Network Users Directory -->
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-white">Зарегистрированные пользователи сети</h3>
+              <button onclick="syncUsersFromSupabase()" class="text-xs text-cyan-400 hover:underline">Обновить список</button>
+            </div>
+            <div id="adminUsersDirectory" class="space-y-2 max-h-64 overflow-y-auto">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (ANDROID / iOS)              -->
+    <!-- ========================================================= -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 glass border-t border-slate-800/90 flex items-center justify-around px-2 z-30 safe-pb">
+      <button onclick="switchMainSection('chats')" data-mnav="chats" class="mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-cyan-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Чаты</span>
+      </button>
+
+      <button onclick="switchMainSection('feed')" data-mnav="feed" class="mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Лента</span>
+      </button>
+
+      <button onclick="switchMainSection('wallet')" data-mnav="wallet" class="mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M2 10h20"/>
+        </svg>
+        <span class="text-[10px] font-semibold">MIs</span>
+      </button>
+
+      <button onclick="switchMainSection('profile')" data-mnav="profile" class="mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-slate-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Профиль</span>
+      </button>
+
+      <button id="mobileAdminNavBtn" onclick="switchMainSection('admin')" data-mnav="admin" class="hidden mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-amber-400">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Админ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: FIND FRIEND BY @USERNAME & START REAL DM           -->
+  <!-- ========================================================= -->
+  <div id="findFriendModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Найти друга в NEXUS</h3>
+          <p class="text-xs text-slate-400">Введите @username друга, чтобы открыть личный чат</p>
+        </div>
+        <button onclick="closeModal('findFriendModal')" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="friendSearchInput" oninput="filterFriendsDirectory()" type="text" placeholder="Введите @username друга..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <button type="button" onclick="startDirectChatByInput()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">
+          Написать
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold text-slate-400">Зарегистрированные пользователи:</p>
+        <div id="friendDirectoryList" class="max-h-56 overflow-y-auto space-y-1.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ANIMATED SVG GIFTS CATALOG                         -->
+  <!-- ========================================================= -->
+  <div id="giftModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Подарки NEXUS</h3>
+          <p id="giftRecipientSubtitle" class="text-xs text-cyan-300">Получатель: выбранный собеседник</p>
+        </div>
+        <button onclick="closeModal('giftModal')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="giftStoreGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto py-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span>Баланс: <strong id="giftModalBalance" class="text-cyan-400">0 MIs</strong></span>
+        <span>Подарок прилетит другу в реальном времени!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: SUPABASE 1-CLICK SQL SETUP & DB DIAGNOSTICS        -->
+  <!-- ========================================================= -->
+  <div id="sqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">База данных Supabase (URL и SQL)</h3>
+          <p id="sqlModalSubtitle" class="text-xs text-slate-400">Ключ: sb_publishable_ITyPrJkiWR3JGDDOI8mdKA_35yyl7Sq</p>
+        </div>
+        <button onclick="closeModal('sqlModal')" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+        <label class="block text-[11px] font-semibold text-slate-300">URL вашего проекта Supabase (если отличается от текущего)</label>
+        <div class="flex gap-2">
+          <input id="customSupabaseUrlInput" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          <button type="button" onclick="applyCustomSupabaseUrl()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition shrink-0">
+            Сохранить URL
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="sqlDiagDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="sqlDiagText" class="text-slate-200 font-medium">Realtime Broadcast канал активен (сообщения работают сразу)</span>
+        </div>
+        <button onclick="testSupabaseTables()" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold transition">
+          Проверить таблицы
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Чтобы история переписок, посты и профили навсегда сохранялись в облачной базе Postgres даже после перезагрузки страницы, вставьте этот SQL-код в <strong>Supabase Dashboard → SQL Editor → Run</strong>:
+      </p>
+
+      <pre id="sqlCodeBlock" class="flex-1 overflow-y-auto p-3.5 rounded-2xl bg-[#04060b] border border-slate-800 text-[11px] text-cyan-300 font-mono selectable whitespace-pre-wrap">-- Таблицы для мессенджера NEXUS
+create table if not exists public.nexus_users (
+  username text primary key,
+  password text not null,
+  display_name text not null,
+  bio text default '',
+  is_admin boolean default false,
+  is_premium boolean default false,
+  mis_balance numeric default 250,
+  nex_balance numeric default 1000,
+  avatar_custom text,
+  banner_custom text,
+  banner_gradient text,
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.nexus_messages (
+  id text primary key,
+  room_id text not null,
+  sender text not null,
+  recipient text not null,
+  text text,
+  image text,
+  gift_json jsonb,
+  reply_json jsonb,
+  read_status boolean default false,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.nexus_posts (
+  id text primary key,
+  author_username text not null,
+  author_name text not null,
+  avatar_custom text,
+  is_admin boolean default false,
+  text text,
+  image text,
+  likes integer default 0,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.nexus_gifts (
+  id text primary key,
+  recipient text not null,
+  sender text not null,
+  gift_id text not null,
+  created_at timestamptz default now()
+);
+
+alter table public.nexus_users disable row level security;
+alter table public.nexus_messages disable row level security;
+alter table public.nexus_posts disable row level security;
+alter table public.nexus_gifts disable row level security;
+
+-- Включаем админа evdo
+insert into public.nexus_users (username, password, display_name, bio, is_admin, is_premium, mis_balance, nex_balance)
+values ('evdo', 'evdo_man51046', 'evdo • Основатель NEXUS', 'Главный администратор экосистемы NEXUS & MIs.', true, true, 999999, 999999)
+on conflict (username) do nothing;</pre>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="copySqlCode()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-bold text-xs transition">
+          Скопировать SQL-скрипт
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CRYPTO TRANSFER, SWAP & PREMIUM                    -->
+  <!-- ========================================================= -->
+  <div id="transferModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Перевод криптовалюты другу</h3>
+        <button onclick="closeModal('transferModal')" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">@username получателя</label>
+          <input id="txRecipientInput" type="text" placeholder="@alex или @evdo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Сумма</label>
+            <input id="txAmountInput" type="number" placeholder="25" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Валюта</label>
+            <select id="txCurrencySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+              <option value="MIS">MIs Token</option>
+              <option value="NEX">NEX Stars</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="executeTransfer()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+          Отправить средства
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="swapModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Мгновенный обмен MIs → NEX</h3>
+        <button onclick="closeModal('swapModal')" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">Курс: 1 MIs = 10 NEX Stars</p>
+      <input id="swapMisAmount" type="number" value="10" min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+      <button onclick="executeSwap()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-bold text-sm transition">
+        Обменять на NEX
+      </button>
+    </div>
+  </div>
+
+  <div id="premiumModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center relative overflow-hidden">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-violet-600 to-amber-400 flex items-center justify-center mb-4 animate-pulse-glow">
+        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <h3 class="text-2xl font-extrabold text-white">NEXUS PREMIUM</h3>
+      <p class="text-xs text-slate-300 mt-1">Максимальный статус в экосистеме NEXUS</p>
+      <ul class="text-left text-xs sm:text-sm space-y-2.5 my-5 bg-slate-900/80 p-4 rounded-2xl border border-slate-800">
+        <li class="flex items-center gap-2.5 text-slate-200">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Голографическая анимация рамки аватара</span>
+        </li>
+        <li class="flex items-center gap-2.5 text-slate-200">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Мультиязычный автоперевод чатов (RU / EN / BY / DE / ES)</span>
+        </li>
+        <li class="flex items-center gap-2.5 text-slate-200">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Повышенный доход от стейкинга токенов MIs</span>
+        </li>
+      </ul>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('premiumModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">Закрыть</button>
+        <button onclick="activatePremium()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 text-white font-bold text-xs shadow-lg">
+          Активировать (50 MIs)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Peer Profile View Modal -->
+  <div id="peerProfileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-3xl overflow-hidden">
+      <div id="peerBannerBox" class="h-28 w-full bg-gradient-to-r from-cyan-800 to-violet-900 bg-cover bg-center relative">
+        <button onclick="closeModal('peerProfileModal')" class="absolute top-3 right-3 p-1.5 rounded-full bg-black/60 text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 -mt-10">
+        <div id="peerAvatarBox" class="w-20 h-20 rounded-full overflow-hidden border-4 border-[#0e131f] bg-slate-800 mb-3"></div>
+        <h3 id="peerNameTitle" class="text-lg font-extrabold text-white">Имя</h3>
+        <p id="peerHandleTitle" class="text-xs text-cyan-400 font-semibold">@username</p>
+        <p id="peerBioDesc" class="text-xs text-slate-300 mt-2"></p>
+        <div class="mt-4 pt-3 border-t border-slate-800 flex gap-2">
+          <button onclick="closeModal('peerProfileModal'); openGiftModal();" class="flex-1 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs">
+            Отправить подарок
+          </button>
+          <button onclick="closeModal('peerProfileModal'); openQuickChatTransfer();" class="flex-1 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">
+            Перевести MIs
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- REAL-TIME ENGINE, SUPABASE CLIENT & WEB AUDIO SYNTH       -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION (PUBLISHABLE KEY + CONFIGURABLE PROJECT URL)
+    // =========================================================================
+    const SUPABASE_KEY = 'sb_publishable_ITyPrJkiWR3JGDDOI8mdKA_35yyl7Sq';
+    const DEFAULT_SUPABASE_URL = 'https://hzixb4twn2cwpat9yegn.supabase.co';
+    let SUPABASE_URL = localStorage.getItem('nexus_supabase_url_v2') || DEFAULT_SUPABASE_URL;
+    let sb = null;
+    let realtimeRoom = null;
+    let dbChangesChannel = null;
+
+    function connectSupabaseClient() {
+      try {
+        if (realtimeRoom && sb) {
+          sb.removeChannel(realtimeRoom);
+          realtimeRoom = null;
+        }
+        if (dbChangesChannel && sb) {
+          sb.removeChannel(dbChangesChannel);
+          dbChangesChannel = null;
+        }
+      } catch (cleanupErr) {}
+
+      try {
+        if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+      } catch (err) {
+        console.error('Supabase init error:', err);
+      }
+
+      const authText = document.getElementById('authSbText');
+      const authDot = document.getElementById('authSbDot');
+      const subEl = document.getElementById('sqlModalSubtitle');
+      const urlInput = document.getElementById('customSupabaseUrlInput');
+
+      if (urlInput) urlInput.value = SUPABASE_URL;
+      if (subEl) subEl.textContent = `${SUPABASE_URL} • Ключ: ${SUPABASE_KEY.slice(0, 22)}...`;
+      if (authText) authText.textContent = `Supabase (${SUPABASE_URL.replace(/^https?:\/\//, '').slice(0, 18)}...)`;
+      if (authDot) authDot.className = sb ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function applyCustomSupabaseUrl() {
+      const input = document.getElementById('customSupabaseUrlInput');
+      const rawUrl = (input ? input.value : '').trim().replace(/\/+$/, '');
+      if (!rawUrl || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(rawUrl)) {
+        showToast('Некорректный URL Supabase', 'Введите адрес вида https://ваш-проект.supabase.co', 'rose');
+        return;
+      }
+      SUPABASE_URL = rawUrl;
+      localStorage.setItem('nexus_supabase_url_v2', SUPABASE_URL);
+      connectSupabaseClient();
+      initRealtimeNetwork();
+      showToast('URL Supabase обновлён', `Подключение выполнено к ${SUPABASE_URL}`, 'emerald');
+    }
+
+    connectSupabaseClient();
+
+    // Same-origin BroadcastChannel as secondary instant bus
+    const localBus = ('BroadcastChannel' in window) ? new BroadcastChannel('nexus_prod_bus_v2') : null;
+
+    // =========================================================================
+    // 2. WEB AUDIO API SOUND EFFECTS (ZERO EXTERNAL URLs)
+    // =========================================================================
+    function playNotificationTone(type = 'msg') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'gift') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.18);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. CUSTOM VECTOR SVG GRAPHICS & ANIMATED GIFTS (ZERO EMOJIS!)
+    // =========================================================================
+    const SVG_AVATARS = {
+      nexus: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="avNx" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="100" height="100" fill="url(#avNx)"/><polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="none" stroke="#fff" stroke-width="4"/><path d="M36 64V36L64 64V36" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      admin: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="avAdm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></linearGradient></defs><rect width="100" height="100" fill="url(#avAdm)"/><path d="M22 68h56v6H22v-6zm4-32l14 12 10-20 10 20 14-12-6 26H32l-6-26z" fill="#fef08a"/></svg>`,
+      user: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#0f172a"/><circle cx="50" cy="38" r="17" fill="#38bdf8"/><path d="M22 86c0-16 12-26 28-26s28 10 28 26" fill="#818cf8"/></svg>`,
+      global: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect width="100" height="100" fill="#064e3b"/><circle cx="50" cy="50" r="28" fill="none" stroke="#34d399" stroke-width="4"/><ellipse cx="50" cy="50" rx="13" ry="28" fill="none" stroke="#34d399" stroke-width="3"/><line x1="22" y1="50" x2="78" y2="50" stroke="#34d399" stroke-width="3"/></svg>`
+    };
+
+    const GIFTS_CATALOG = [
+      {
+        id: 'cyber_dragon',
+        name: 'Кибер-Дракон NEXUS',
+        price: 150,
+        currency: 'MIS',
+        rarity: 'Легендарный',
+        color: '#00f0ff',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <defs><linearGradient id="drgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f0ff"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="46" fill="url(#drgG)" fill-opacity="0.15"/>
+          <path d="M30 78 C22 55, 42 28, 68 26 L88 18 L80 36 C94 46, 92 72, 72 84 C55 94, 38 90, 30 78 Z" fill="url(#drgG)"/>
+          <polygon points="54,42 74,36 66,54" fill="#ffffff" fill-opacity="0.85"/>
+          <circle cx="72" cy="40" r="3.5" fill="#07090f"/>
+          <path d="M24 86 Q60 104 96 82" stroke="#00f0ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'mis_crystal',
+        name: 'Кристалл MIs Genesis',
+        price: 50,
+        currency: 'MIS',
+        rarity: 'Эпический',
+        color: '#38bdf8',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <defs><linearGradient id="crystG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+          <polygon points="60,12 94,45 60,108 26,45" fill="url(#crystG)"/>
+          <polygon points="60,12 94,45 60,55" fill="#cffafe" fill-opacity="0.6"/>
+          <polygon points="60,12 26,45 60,55" fill="#0284c7" fill-opacity="0.5"/>
+          <polygon points="60,55 94,45 60,108" fill="#1d4ed8" fill-opacity="0.7"/>
+        </svg>`
+      },
+      {
+        id: 'emperor_crown',
+        name: 'Корона Императора',
+        price: 250,
+        currency: 'MIS',
+        rarity: 'Мифический',
+        color: '#fbbf24',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <defs><linearGradient id="crwG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+          <path d="M20 82 L26 40 L46 58 L60 28 L74 58 L94 40 L100 82 Z" fill="url(#crwG)"/>
+          <rect x="20" y="85" width="80" height="10" rx="4" fill="#f59e0b"/>
+          <circle cx="60" cy="24" r="5" fill="#fef08a"/>
+          <circle cx="26" cy="36" r="4" fill="#fef08a"/>
+          <circle cx="94" cy="36" r="4" fill="#fef08a"/>
+          <polygon points="60,56 67,66 60,76 53,66" fill="#00f0ff"/>
+        </svg>`
+      },
+      {
+        id: 'galaxy_star',
+        name: 'Звезда Галактики',
+        price: 80,
+        currency: 'MIS',
+        rarity: 'Редкий',
+        color: '#a855f7',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <polygon points="60,10 73,43 108,46 81,69 89,104 60,85 31,104 39,69 12,46 47,43" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
+          <circle cx="60" cy="58" r="12" fill="#00f0ff"/>
+        </svg>`
+      },
+      {
+        id: 'code_artifact',
+        name: 'Артефакт Кода',
+        price: 110,
+        currency: 'MIS',
+        rarity: 'Эпический',
+        color: '#10b981',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <polygon points="60,14 100,37 100,83 60,106 20,83 20,37" fill="#064e3b" stroke="#34d399" stroke-width="4"/>
+          <polyline points="48,48 34,60 48,72" fill="none" stroke="#6ee7b7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="72,48 86,60 72,72" fill="none" stroke="#6ee7b7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="64" y1="42" x2="56" y2="78" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'cyber_heart',
+        name: 'Кибер-Сердце',
+        price: 25,
+        currency: 'MIS',
+        rarity: 'Особый',
+        color: '#f43f5e',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <defs><linearGradient id="hrtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs>
+          <path d="M60 98 C60 98 18 70 18 42 C18 27 30 18 43 18 C51 18 57 22 60 28 C63 22 69 18 77 18 C90 18 102 27 102 42 C102 70 60 98 60 98 Z" fill="url(#hrtG)"/>
+          <path d="M34 36 Q42 26 50 32" stroke="#ffe4e6" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE (REAL ACCOUNTS, ROOMS, MESSAGES, POSTS)
+    // =========================================================================
+    let authMode = 'login';
+    let currentUser = null;
+    let activeRoomId = 'global_nexus'; // 'global_nexus' or 'dm_user1__user2'
+    let activePeerUsername = null;
+    let targetTranslateLang = 'OFF';
+    let pendingPostImage = null;
+    let replyToMessage = null;
+    let typingTimeout = null;
+    let peerTypingTimer = null;
+
+    // Seed real base users (evdo & tester) so any new user can immediately find and message them
+    const SEED_USERS = {
+      evdo: {
+        username: 'evdo',
+        password: 'evdo_man51046',
+        displayName: 'evdo • Основатель NEXUS',
+        bio: 'Главный администратор и создатель экосистемы NEXUS & криптовалюты MIs.',
+        isAdmin: true,
+        isPremium: true,
+        misBalance: 999999,
+        nexBalance: 999999,
+        avatarCustom: null,
+        bannerCustom: null,
+        bannerGradient: 'linear-gradient(135deg, #f59e0b 0%, #7c3aed 50%, #07090f 100%)',
+        gifts: [GIFTS_CATALOG[2], GIFTS_CATALOG[0]]
+      },
+      tester: {
+        username: 'tester',
+        password: '123456',
+        displayName: 'Тестер Сети NEXUS',
+        bio: 'Аккаунт для проверки доставки сообщений, переводов MIs и подарков.',
+        isAdmin: false,
+        isPremium: true,
+        misBalance: 1500,
+        nexBalance: 5000,
+        avatarCustom: null,
+        bannerCustom: null,
+        bannerGradient: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 55%, #090d16 100%)',
+        gifts: [GIFTS_CATALOG[1]]
+      }
+    };
+
+    // Local persistent cache synced with Supabase
+    let stateCache = JSON.parse(localStorage.getItem('nexus_prod_state_v2') || 'null') || {
+      users: SEED_USERS,
+      messages: [
+        {
+          id: 'sys_welcome_1',
+          roomId: 'global_nexus',
+          sender: 'evdo',
+          recipient: 'all',
+          text: 'Добро пожаловать в общий канал NEXUS! Нажмите «+ Друг» вверху слева, введите @username друга (например @evdo или ник вашего друга) и начните реальную переписку.',
+          time: '12:00',
+          timestamp: Date.now() - 60000,
+          read: true
+        }
+      ],
+      posts: [
+        {
+          id: 'post_init_1',
+          authorUsername: 'evdo',
+          authorName: 'evdo • Основатель NEXUS',
+          isAdmin: true,
+          time: 'Сегодня',
+          text: 'Сеть NEXUS работает в реальном времени! Регистрируйтесь со смартфона или ПК, переписывайтесь, дарите анимированные подарки и переводите криптовалюту MIs.',
+          image: null,
+          likes: 24,
+          likedBy: []
+        }
+      ],
+      transactions: []
+    };
+
+    // Ensure seed users always exist
+    stateCache.users = { ...SEED_USERS, ...(stateCache.users || {}) };
+
+    function persistState() {
+      localStorage.setItem('nexus_prod_state_v2', JSON.stringify(stateCache));
+      if (localBus) {
+        localBus.postMessage({ type: 'STATE_UPDATE', stateCache });
+      }
+    }
+
+    if (localBus) {
+      localBus.onmessage = (e) => {
+        if (e.data && e.data.type === 'STATE_UPDATE') {
+          stateCache = e.data.stateCache;
+          if (currentUser && stateCache.users[currentUser.username]) {
+            currentUser = stateCache.users[currentUser.username];
+          }
+          refreshAllUI();
+        }
+      };
+    }
+
+    // Helper: deterministic Direct Message Room ID for any 2 users
+    function getDmRoomId(userA, userB) {
+      const sorted = [userA.toLowerCase(), userB.toLowerCase()].sort();
+      return `dm_${sorted[0]}__${sorted[1]}`;
+    }
+
+    // =========================================================================
+    // 5. SUPABASE REALTIME & POSTGRES SYNC ENGINE
+    // =========================================================================
+    async function initRealtimeNetwork() {
+      if (!sb) return;
+
+      // 1. Subscribe to Supabase Realtime Broadcast (works out-of-the-box across all devices!)
+      realtimeRoom = sb.channel('nexus-global-realtime', {
+        config: { broadcast: { self: false } }
+      });
+
+      realtimeRoom
+        .on('broadcast', { event: 'chat_message' }, ({ payload }) => {
+          handleIncomingRealtimeMessage(payload);
+        })
+        .on('broadcast', { event: 'typing' }, ({ payload }) => {
+          if (currentUser && payload.recipient === currentUser.username && payload.sender === activePeerUsername) {
+            showPeerTypingIndicator();
+          }
+        })
+        .on('broadcast', { event: 'read_receipt' }, ({ payload }) => {
+          if (payload && payload.roomId) {
+            let changed = false;
+            stateCache.messages.forEach(m => {
+              if (m.roomId === payload.roomId && m.sender === currentUser?.username) {
+                m.read = true;
+                changed = true;
+              }
+            });
+            if (changed) {
+              persistState();
+              renderActiveMessages();
+            }
+          }
+        })
+        .on('broadcast', { event: 'user_sync' }, ({ payload }) => {
+          if (payload && payload.username) {
+            stateCache.users[payload.username] = { ...(stateCache.users[payload.username] || {}), ...payload };
+            if (currentUser && payload.username === currentUser.username) {
+              currentUser = stateCache.users[currentUser.username];
+              localStorage.setItem('nexus_session_user_v2', JSON.stringify(currentUser));
+            }
+            persistState();
+            refreshAllUI();
+          }
+        })
+        .on('broadcast', { event: 'new_post' }, ({ payload }) => {
+          if (payload && !stateCache.posts.some(p => p.id === payload.id)) {
+            stateCache.posts.unshift(payload);
+            persistState();
+            renderFeed();
+          }
+        })
+        .on('broadcast', { event: 'global_alert' }, ({ payload }) => {
+          if (payload && payload.text) {
+            playNotificationTone('gift');
+            showToast(`Объявление от @${payload.sender || 'evdo'}`, payload.text, 'gold');
+          }
+        })
+        .subscribe((status) => {
+          const dot = document.getElementById('liveServerDot');
+          const label = document.getElementById('liveServerLabel');
+          if (status === 'SUBSCRIBED') {
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+            if (label) label.textContent = 'Онлайн • Supabase Live';
+            // Announce our profile to peers
+            if (currentUser) broadcastUserProfile(currentUser);
+          }
+        });
+
+      // 2. Also listen to Postgres changes if tables exist
+      try {
+        dbChangesChannel = sb.channel('nexus-db-changes')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nexus_messages' }, (payload) => {
+            const row = payload.new;
+            if (row) {
+              handleIncomingRealtimeMessage({
+                id: row.id,
+                roomId: row.room_id,
+                sender: row.sender,
+                recipient: row.recipient,
+                text: row.text,
+                image: row.image,
+                gift: row.gift_json,
+                reply: row.reply_json,
+                time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                timestamp: new Date(row.created_at).getTime(),
+                read: row.read_status
+              });
+            }
+          })
+          .subscribe();
+      } catch (e) {}
+
+      // Initial pull from Supabase tables if available
+      await syncUsersFromSupabase(true);
+      await syncMessagesFromSupabase();
+      await syncPostsFromSupabase(true);
+    }
+
+    function handleIncomingRealtimeMessage(msg) {
+      if (!msg || !msg.id) return;
+      if (stateCache.messages.some(m => m.id === msg.id)) return;
+
+      stateCache.messages.push(msg);
+
+      // If this message contains a gift sent to us, add it to our showcase & trigger fireworks!
+      if (currentUser && msg.gift && msg.recipient === currentUser.username) {
+        currentUser.gifts = currentUser.gifts || [];
+        currentUser.gifts.unshift(msg.gift);
+        stateCache.users[currentUser.username] = currentUser;
+        triggerFireworks(msg.gift.color || '#00f0ff');
+        playNotificationTone('gift');
+        showToast(`Подарок от @${msg.sender}!`, `Вы получили «${msg.gift.name}»!`, 'gold');
+      } else if (currentUser && msg.sender !== currentUser.username) {
+        if (msg.recipient === currentUser.username || msg.roomId === 'global_nexus') {
+          playNotificationTone('msg');
+          if (activeRoomId !== msg.roomId) {
+            showToast(`Новое сообщение от @${msg.sender}`, msg.text || 'Вложение', 'cyan');
+          }
+        }
+      }
+
+      persistState();
+      renderChatList();
+      if (activeRoomId === msg.roomId) {
+        renderActiveMessages();
+        sendReadReceipt(msg.roomId);
+      }
+      refreshAllUI();
+    }
+
+    function broadcastUserProfile(userObj) {
+      if (!userObj) return;
+      const safePublic = { ...userObj };
+      delete safePublic.password;
+      if (realtimeRoom) {
+        realtimeRoom.send({
+          type: 'broadcast',
+          event: 'user_sync',
+          payload: safePublic
+        });
+      }
+      if (sb) {
+        sb.from('nexus_users').upsert({
+          username: userObj.username,
+          password: userObj.password || '123456',
+          display_name: userObj.displayName,
+          bio: userObj.bio || '',
+          is_admin: !!userObj.isAdmin,
+          is_premium: !!userObj.isPremium,
+          mis_balance: userObj.misBalance,
+          nex_balance: userObj.nexBalance,
+          avatar_custom: userObj.avatarCustom || null,
+          banner_custom: userObj.bannerCustom || null,
+          banner_gradient: userObj.bannerGradient || null
+        }).then(() => {}).catch(() => {});
+      }
+    }
+
+    async function syncUsersFromSupabase(silent = false) {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('nexus_users').select('*');
+        if (!error && Array.isArray(data)) {
+          data.forEach(u => {
+            stateCache.users[u.username] = {
+              username: u.username,
+              password: u.password,
+              displayName: u.display_name || u.username,
+              bio: u.bio || '',
+              isAdmin: !!u.is_admin,
+              isPremium: !!u.is_premium,
+              misBalance: Number(u.mis_balance ?? 250),
+              nexBalance: Number(u.nex_balance ?? 1000),
+              avatarCustom: u.avatar_custom,
+              bannerCustom: u.banner_custom,
+              bannerGradient: u.banner_gradient || 'linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #0f172a 100%)',
+              gifts: (stateCache.users[u.username] && stateCache.users[u.username].gifts) || []
+            };
+          });
+          if (currentUser && stateCache.users[currentUser.username]) {
+            currentUser = stateCache.users[currentUser.username];
+            localStorage.setItem('nexus_session_user_v2', JSON.stringify(currentUser));
+          }
+          persistState();
+          refreshAllUI();
+          if (!silent) showToast('Список пользователей обновлён', `В сети найдено аккаунтов: ${Object.keys(stateCache.users).length}`, 'cyan');
+        } else if (!silent) {
+          showToast('Работа через Realtime канал', 'Для сохранения в БД выполните SQL-скрипт в разделе «SQL БД».', 'cyan');
+        }
+      } catch (e) {}
+    }
+
+    async function syncMessagesFromSupabase() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('nexus_messages').select('*').order('created_at', { ascending: true }).limit(200);
+        if (!error && Array.isArray(data)) {
+          data.forEach(row => {
+            if (!stateCache.messages.some(m => m.id === row.id)) {
+              stateCache.messages.push({
+                id: row.id,
+                roomId: row.room_id,
+                sender: row.sender,
+                recipient: row.recipient,
+                text: row.text,
+                image: row.image,
+                gift: row.gift_json,
+                reply: row.reply_json,
+                time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                timestamp: new Date(row.created_at).getTime(),
+                read: row.read_status
+              });
+            }
+          });
+          persistState();
+          renderChatList();
+          renderActiveMessages();
+        }
+      } catch (e) {}
+    }
+
+    async function syncPostsFromSupabase(silent = false) {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('nexus_posts').select('*').order('created_at', { ascending: false }).limit(50);
+        if (!error && Array.isArray(data)) {
+          data.forEach(row => {
+            if (!stateCache.posts.some(p => p.id === row.id)) {
+              stateCache.posts.push({
+                id: row.id,
+                authorUsername: row.author_username,
+                authorName: row.author_name,
+                avatarCustom: row.avatar_custom,
+                isAdmin: row.is_admin,
+                time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                text: row.text,
+                image: row.image,
+                likes: row.likes || 0,
+                likedBy: []
+              });
+            }
+          });
+          persistState();
+          renderFeed();
+          if (!silent) showToast('Лента обновлена', 'Загружены актуальные публикации.', 'cyan');
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 6. AUTHENTICATION (REAL LOGIN & REGISTRATION)
+    // =========================================================================
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegBtn');
+      const nameGroup = document.getElementById('regNameGroup');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (mode === 'login') {
+        loginBtn.className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow transition';
+        regBtn.className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        nameGroup.classList.add('hidden');
+        submitBtn.textContent = 'Войти в сеть NEXUS';
+      } else {
+        regBtn.className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow transition';
+        loginBtn.className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        nameGroup.classList.remove('hidden');
+        submitBtn.textContent = 'Создать реальный аккаунт';
+      }
+    }
+
+    function normalizeUsername(raw) {
+      return (raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const rawUser = document.getElementById('authUsername').value;
+      const password = document.getElementById('authPassword').value.trim();
+      const displayNameInput = document.getElementById('authDisplayName').value.trim();
+
+      const username = normalizeUsername(rawUser);
+      if (!username || username.length < 2) {
+        showToast('Некорректный @username', 'Используйте латинские буквы, цифры или _ (минимум 2 символа).', 'rose');
+        return;
+      }
+
+      // Check Supabase first if available
+      if (sb) {
+        try {
+          const { data } = await sb.from('nexus_users').select('*').eq('username', username).maybeSingle();
+          if (data) {
+            stateCache.users[username] = {
+              username: data.username,
+              password: data.password,
+              displayName: data.display_name,
+              bio: data.bio || '',
+              isAdmin: !!data.is_admin,
+              isPremium: !!data.is_premium,
+              misBalance: Number(data.mis_balance ?? 250),
+              nexBalance: Number(data.nex_balance ?? 1000),
+              avatarCustom: data.avatar_custom,
+              bannerCustom: data.banner_custom,
+              bannerGradient: data.banner_gradient || 'linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #0f172a 100%)',
+              gifts: (stateCache.users[username] && stateCache.users[username].gifts) || []
+            };
+          }
+        } catch (err) {}
+      }
+
+      const existing = stateCache.users[username];
+
+      if (authMode === 'login') {
+        if (existing) {
+          if (existing.password && existing.password !== password) {
+            showToast('Неверный пароль', `Проверьте пароль для аккаунта @${username}.`, 'rose');
+            return;
+          }
+          currentUser = existing;
+          completeLogin();
+        } else {
+          // Auto-register if user typed new username in login mode for seamless onboarding
+          createNewAccount(username, password, displayNameInput || username);
+        }
+      } else {
+        if (existing) {
+          showToast('Никнейм занят', `Пользователь @${username} уже существует. Переключитесь на вкладку «Вход».`, 'rose');
+          return;
+        }
+        createNewAccount(username, password, displayNameInput || username);
+      }
+    }
+
+    function createNewAccount(username, password, displayName) {
+      const isAdmin = (username === 'evdo');
+      const newUser = {
+        username,
+        password: isAdmin ? 'evdo_man51046' : password,
+        displayName: isAdmin ? 'evdo • Основатель NEXUS' : displayName,
+        bio: isAdmin ? 'Главный администратор экосистемы NEXUS.' : `Привет! Я в NEXUS. Пишите мне по тегу @${username}.`,
+        isAdmin,
+        isPremium: isAdmin,
+        misBalance: isAdmin ? 999999 : 250,
+        nexBalance: isAdmin ? 999999 : 1000,
+        avatarCustom: null,
+        bannerCustom: null,
+        bannerGradient: 'linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #0f172a 100%)',
+        gifts: []
+      };
+      stateCache.users[username] = newUser;
+      currentUser = newUser;
+      persistState();
+      broadcastUserProfile(newUser);
+      completeLogin();
+      showToast(`Аккаунт @${username} создан!`, 'Теперь друзья могут найти вас по @username и написать.', 'emerald');
+    }
+
+    function quickLogin(username, password) {
+      document.getElementById('authUsername').value = username;
+      document.getElementById('authPassword').value = password;
+      authMode = 'login';
+      handleAuthSubmit({ preventDefault: () => {} });
+    }
+
+    function completeLogin() {
+      localStorage.setItem('nexus_session_user_v2', JSON.stringify(currentUser));
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      document.getElementById('desktopAdminNavBtn').classList.toggle('hidden', !currentUser.isAdmin);
+      document.getElementById('mobileAdminNavBtn').classList.toggle('hidden', !currentUser.isAdmin);
+      document.getElementById('headerRoleBadge').classList.toggle('hidden', !currentUser.isAdmin);
+
+      broadcastUserProfile(currentUser);
+      refreshAllUI();
+      if (window.innerWidth >= 768) {
+        openConversationRoom(activeRoomId, activePeerUsername);
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('nexus_session_user_v2');
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 7. IMAGE COMPRESSION HELPER (FOR AVATARS, BANNERS & CHAT PHOTOS)
+    // =========================================================================
+    function compressImageFile(file, maxWidth = 600, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 8. UI NAVIGATION & RENDERING
+    // =========================================================================
+    function switchMainSection(sectionName) {
+      const sections = ['chats', 'feed', 'wallet', 'profile', 'admin'];
+      sections.forEach(sec => {
+        const el = document.getElementById('section' + sec.charAt(0).toUpperCase() + sec.slice(1));
+        if (el) el.classList.toggle('hidden', sec !== sectionName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === 'admin') return;
+        const active = btn.dataset.nav === sectionName;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 transition relative'
+          : 'nav-btn flex flex-col items-center gap-1 py-2.5 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition relative';
+      });
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        if (btn.dataset.mnav === 'admin') return;
+        const active = btn.dataset.mnav === sectionName;
+        btn.className = active
+          ? 'mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-cyan-400'
+          : 'mnav-btn flex flex-col items-center justify-center gap-0.5 py-1 px-3 text-slate-400';
+      });
+
+      refreshAllUI();
+      if (sectionName === 'wallet') drawMarketChart();
+    }
+
+    function getAvatarMarkup(userObj) {
+      if (!userObj) return SVG_AVATARS.nexus;
+      if (userObj.avatarCustom) {
+        return `<img src="${userObj.avatarCustom}" alt="Avatar" class="w-full h-full object-cover" />`;
+      }
+      if (userObj.isAdmin || userObj.username === 'evdo') return SVG_AVATARS.admin;
+      return SVG_AVATARS.user;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function refreshAllUI() {
+      if (!currentUser) return;
+
+      document.getElementById('headerUsernameTitle').textContent = '@' + currentUser.username;
+      document.getElementById('walletMisBalance').textContent = Number(currentUser.misBalance).toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+      document.getElementById('walletUsdValue').textContent = (Number(currentUser.misBalance) * 2.64).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('walletNexBalance').textContent = Number(currentUser.nexBalance).toLocaleString();
+      document.getElementById('assetMisAmount').textContent = `${Number(currentUser.misBalance).toLocaleString()} MIs`;
+      document.getElementById('assetNexAmount').textContent = `${Number(currentUser.nexBalance).toLocaleString()} NEX`;
+      document.getElementById('giftModalBalance').textContent = `${Number(currentUser.misBalance).toLocaleString()} MIs`;
+
+      const avHtml = getAvatarMarkup(currentUser);
+      document.getElementById('headerMiniAvatar').innerHTML = avHtml;
+      document.getElementById('feedComposerAvatar').innerHTML = avHtml;
+      document.getElementById('profileAvatarDisplay').innerHTML = avHtml;
+
+      // Profile View
+      document.getElementById('profileDisplayName').textContent = currentUser.displayName;
+      document.getElementById('profileHandle').textContent = '@' + currentUser.username;
+      document.getElementById('profileBioText').textContent = currentUser.bio || '';
+
+      const bannerEl = document.getElementById('profileBannerDisplay');
+      bannerEl.style.backgroundImage = currentUser.bannerCustom ? `url(${currentUser.bannerCustom})` : (currentUser.bannerGradient || 'linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #0f172a 100%)');
+
+      const ringEl = document.getElementById('profileAvatarRing');
+      ringEl.className = currentUser.isAdmin
+        ? 'w-24 h-24 sm:w-28 sm:h-28 rounded-full admin-ring'
+        : (currentUser.isPremium ? 'w-24 h-24 sm:w-28 sm:h-28 rounded-full premium-ring' : 'w-24 h-24 sm:w-28 sm:h-28 rounded-full p-0.5 bg-slate-700');
+
+      document.getElementById('profileAdminBadge').classList.toggle('hidden', !currentUser.isAdmin);
+      document.getElementById('profilePremBadge').classList.toggle('hidden', !currentUser.isPremium);
+
+      renderOnlineUsersStrip();
+      renderChatList();
+      renderActiveMessages();
+      renderFeed();
+      renderProfileGifts();
+      renderTransactions();
+      renderAdminUsersDirectory();
+    }
+
+    // =========================================================================
+    // 9. REAL-TIME FRIEND DIRECTORY, CHATS & MESSAGING
+    // =========================================================================
+    function renderOnlineUsersStrip() {
+      const strip = document.getElementById('onlineUsersStrip');
+      const allUsers = Object.values(stateCache.users).filter(u => u.username !== currentUser.username);
+
+      strip.innerHTML = allUsers.map(u => {
+        const ringClass = u.isAdmin ? 'admin-ring' : (u.isPremium ? 'premium-ring' : 'p-0.5 bg-slate-700 rounded-full');
+        return `
+          <button onclick="openDirectChatWith('${u.username}')" class="flex flex-col items-center gap-1 shrink-0 group">
+            <div class="w-11 h-11 rounded-full ${ringClass} transition transform group-hover:scale-105">
+              <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 border-2 border-[#0a0f1a]">
+                ${getAvatarMarkup(u)}
+              </div>
+            </div>
+            <span class="text-[10px] text-slate-300 font-semibold max-w-[60px] truncate">@${escapeHtml(u.username)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderChatList() {
+      const query = (document.getElementById('chatSearchInput').value || '').toLowerCase().replace(/^@/, '');
+      const container = document.getElementById('chatListContainer');
+
+      // Build list of rooms: Global Channel + Saved + Direct Chats with all known users / existing DMs
+      const rooms = [
+        {
+          roomId: 'global_nexus',
+          peerUsername: null,
+          title: 'Общий чат NEXUS',
+          subtitle: 'Все пользователи сети',
+          avatarHtml: SVG_AVATARS.global,
+          isAdmin: false,
+          verified: true
+        },
+        {
+          roomId: getDmRoomId(currentUser.username, currentUser.username),
+          peerUsername: currentUser.username,
+          title: 'Избранное (Заметки)',
+          subtitle: `@${currentUser.username}`,
+          avatarHtml: SVG_AVATARS.nexus,
+          isAdmin: false,
+          verified: true
+        }
+      ];
+
+      // Add every other registered user as a direct chat
+      Object.values(stateCache.users).forEach(u => {
+        if (u.username === currentUser.username) return;
+        rooms.push({
+          roomId: getDmRoomId(currentUser.username, u.username),
+          peerUsername: u.username,
+          title: u.displayName || `@${u.username}`,
+          subtitle: `@${u.username}`,
+          avatarHtml: getAvatarMarkup(u),
+          isAdmin: u.isAdmin,
+          verified: u.isPremium || u.isAdmin
+        });
+      });
+
+      const filtered = rooms.filter(r =>
+        r.title.toLowerCase().includes(query) ||
+        (r.peerUsername && r.peerUsername.toLowerCase().includes(query))
+      );
+
+      container.innerHTML = filtered.map(room => {
+        const isActive = room.roomId === activeRoomId;
+        const roomMsgs = stateCache.messages.filter(m => m.roomId === room.roomId);
+        const lastMsg = roomMsgs[roomMsgs.length - 1];
+        const unreadCount = roomMsgs.filter(m => m.sender !== currentUser.username && !m.read).length;
+
+        const preview = lastMsg
+          ? (lastMsg.gift ? `Подарок: ${lastMsg.gift.name}` : (lastMsg.image ? 'Фотография' : lastMsg.text))
+          : room.subtitle;
+
+        return `
+          <div onclick="openConversationRoom('${room.roomId}', ${room.peerUsername ? `'${room.peerUsername}'` : 'null'})" class="cursor-pointer flex items-center gap-3 p-3 rounded-2xl transition ${isActive ? 'bg-gradient-to-r from-cyan-500/15 to-violet-600/15 border border-cyan-500/35' : 'hover:bg-slate-800/50 border border-transparent'}">
+            <div class="w-12 h-12 rounded-full overflow-hidden bg-slate-800 shrink-0 border border-white/10">
+              ${room.avatarHtml}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="font-bold text-sm text-white truncate">${escapeHtml(room.title)}</span>
+                  ${room.isAdmin ? `<svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/></svg>` : ''}
+                </div>
+                <span class="text-[10px] text-slate-400 shrink-0">${lastMsg ? lastMsg.time : ''}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <p class="text-xs text-slate-400 truncate">${escapeHtml(preview)}</p>
+                ${unreadCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 font-extrabold text-[10px] shrink-0">${unreadCount}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDirectChatWith(peerUsername) {
+      const clean = normalizeUsername(peerUsername);
+      if (!clean) return;
+      if (!stateCache.users[clean]) {
+        // Create placeholder entry so user can message even before peer syncs
+        stateCache.users[clean] = {
+          username: clean,
+          displayName: `@${clean}`,
+          bio: 'Пользователь сети NEXUS',
+          isAdmin: clean === 'evdo',
+          isPremium: false,
+          misBalance: 250,
+          nexBalance: 1000,
+          gifts: []
+        };
+        persistState();
+      }
+      const roomId = getDmRoomId(currentUser.username, clean);
+      openConversationRoom(roomId, clean);
+    }
+
+    function openConversationRoom(roomId, peerUsername) {
+      activeRoomId = roomId;
+      activePeerUsername = peerUsername;
+
+      if (window.innerWidth < 768) {
+        document.getElementById('chatListPane').classList.add('hidden');
+        document.getElementById('activeChatPane').classList.remove('hidden');
+        document.getElementById('activeChatPane').classList.add('flex');
+      }
+
+      if (roomId === 'global_nexus') {
+        document.getElementById('activeChatTitle').textContent = 'Общий чат NEXUS';
+        document.getElementById('activeChatSubtitle').textContent = 'Публичный канал • онлайн';
+        document.getElementById('activeChatAvatar').innerHTML = SVG_AVATARS.global;
+        document.getElementById('activeChatAdminCrown').classList.add('hidden');
+        document.getElementById('activeChatVerified').classList.remove('hidden');
+      } else {
+        const peer = stateCache.users[peerUsername] || { username: peerUsername, displayName: `@${peerUsername}` };
+        const isSaved = peerUsername === currentUser.username;
+        document.getElementById('activeChatTitle').textContent = isSaved ? 'Избранное (Облако)' : (peer.displayName || `@${peerUsername}`);
+        document.getElementById('activeChatSubtitle').textContent = isSaved ? 'личные сообщения' : `@${peerUsername} • в сети`;
+        document.getElementById('activeChatAvatar').innerHTML = isSaved ? SVG_AVATARS.nexus : getAvatarMarkup(peer);
+        document.getElementById('activeChatAdminCrown').classList.toggle('hidden', !peer.isAdmin);
+        document.getElementById('activeChatVerified').classList.toggle('hidden', !(peer.isPremium || peer.isAdmin));
+      }
+
+      // Mark messages as read
+      let updated = false;
+      stateCache.messages.forEach(m => {
+        if (m.roomId === roomId && m.sender !== currentUser.username && !m.read) {
+          m.read = true;
+          updated = true;
+        }
+      });
+      if (updated) {
+        persistState();
+        sendReadReceipt(roomId);
+      }
+
+      renderChatList();
+      renderActiveMessages();
+    }
+
+    function closeMobileChat() {
+      document.getElementById('activeChatPane').classList.add('hidden');
+      document.getElementById('activeChatPane').classList.remove('flex');
+      document.getElementById('chatListPane').classList.remove('hidden');
+    }
+
+    function sendReadReceipt(roomId) {
+      if (realtimeRoom) {
+        realtimeRoom.send({
+          type: 'broadcast',
+          event: 'read_receipt',
+          payload: { roomId, reader: currentUser.username }
+        });
+      }
+    }
+
+    function broadcastTypingStatus() {
+      if (!realtimeRoom || !activePeerUsername) return;
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        realtimeRoom.send({
+          type: 'broadcast',
+          event: 'typing',
+          payload: { sender: currentUser.username, recipient: activePeerUsername }
+        });
+      }, 250);
+    }
+
+    function showPeerTypingIndicator() {
+      const sub = document.getElementById('activeChatSubtitle');
+      if (!sub) return;
+      sub.textContent = 'печатает сообщение...';
+      sub.className = 'text-[11px] text-cyan-400 font-semibold animate-pulse truncate';
+      clearTimeout(peerTypingTimer);
+      peerTypingTimer = setTimeout(() => {
+        sub.textContent = activePeerUsername ? `@${activePeerUsername} • в сети` : 'в сети';
+        sub.className = 'text-[11px] text-emerald-400 truncate';
+      }, 2200);
+    }
+
+    // Multi-Language Smart Translator (RU / EN / BY / DE / ES)
+    function changeTranslateLang() {
+      targetTranslateLang = document.getElementById('targetLangSelect').value;
+      if (targetTranslateLang !== 'OFF') {
+        showToast(`Автоперевод → ${targetTranslateLang}`, 'Сообщения в чате переведены на выбранный язык.', 'cyan');
+      }
+      renderActiveMessages();
+    }
+
+    function translateMessageText(text, lang) {
+      if (!text || lang === 'OFF') return '';
+      const lower = text.toLowerCase().trim();
+      const presets = {
+        EN: { 'привет': 'Hello!', 'как дела': 'How are you?', 'спасибо': 'Thank you!' },
+        RU: { 'hello': 'Привет!', 'hi': 'Привет!', 'how are you': 'Как дела?', 'thank you': 'Спасибо!' },
+        BY: { 'привет': 'Прывітанне!', 'как дела': 'Як справы?', 'спасибо': 'Дзякуй!' },
+        DE: { 'привет': 'Hallo!', 'как дела': 'Wie geht es dir?', 'спасибо': 'Danke!' },
+        ES: { 'привет': '¡Hola!', 'как дела': '¿Cómo estás?', 'спасибо': '¡Gracias!' }
+      };
+      const dict = presets[lang] || {};
+      for (const [k, v] of Object.entries(dict)) {
+        if (lower === k) return `[${lang}]: ${v}`;
+      }
+      return `[${lang}]: ${text}`;
+    }
+
+    function translateSingleMessage(msgId) {
+      const msg = stateCache.messages.find(m => m.id === msgId);
+      if (!msg || !msg.text) return;
+      const chosenLang = targetTranslateLang !== 'OFF' ? targetTranslateLang : 'EN';
+      const translated = translateMessageText(msg.text, chosenLang);
+      showToast(`Перевод (${chosenLang})`, translated, 'cyan');
+    }
+
+    function setReplyTo(msgId) {
+      const msg = stateCache.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      replyToMessage = {
+        id: msg.id,
+        sender: msg.sender,
+        text: msg.gift ? `Подарок: ${msg.gift.name}` : (msg.image ? 'Фотография' : msg.text)
+      };
+      document.getElementById('replyAuthorLabel').textContent = `Ответ для @${msg.sender}`;
+      document.getElementById('replyTextPreview').textContent = replyToMessage.text;
+      document.getElementById('replyBar').classList.remove('hidden');
+      document.getElementById('messageInput').focus();
+    }
+
+    function cancelReply() {
+      replyToMessage = null;
+      document.getElementById('replyBar').classList.add('hidden');
+    }
+
+    function deleteMyMessage(msgId) {
+      stateCache.messages = stateCache.messages.filter(m => m.id !== msgId);
+      persistState();
+      renderChatList();
+      renderActiveMessages();
+    }
+
+    function renderActiveMessages() {
+      const container = document.getElementById('messagesContainer');
+      const roomMsgs = stateCache.messages.filter(m => m.roomId === activeRoomId);
+
+      if (roomMsgs.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6 opacity-75">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400 mb-3">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-white">Сообщений пока нет</p>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs">Напишите первое сообщение или отправьте анимированный подарок!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = roomMsgs.map(msg => {
+        const isMe = msg.sender === currentUser.username;
+        const translated = (targetTranslateLang !== 'OFF' && msg.text) ? translateMessageText(msg.text, targetTranslateLang) : '';
+
+        // Checkmark icon for delivered / read status
+        const statusSvg = isMe
+          ? (msg.read
+              ? `<span class="text-[9px] font-semibold text-cyan-200 inline-flex items-center gap-0.5">прочитано <svg class="w-3.5 h-3.5 text-cyan-300 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="20 12 13 19 11 17"/></svg></span>`
+              : `<span class="text-[9px] font-semibold text-white/75 inline-flex items-center gap-0.5">доставлено <svg class="w-3.5 h-3.5 text-white/70 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>`)
+          : '';
+
+        // Animated Gift Card Bubble
+        if (msg.gift) {
+          return `
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="glass-card rounded-3xl p-4 max-w-xs border border-amber-400/50 text-center shadow-xl">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
+                  ${isMe ? `Вы отправили подарок` : `Подарок от @${escapeHtml(msg.sender)}`}
+                </div>
+                <div class="flex justify-center my-2 cursor-pointer" onclick="triggerFireworks('${msg.gift.color}')">
+                  ${msg.gift.svg}
+                </div>
+                <p class="font-bold text-sm text-white">${escapeHtml(msg.gift.name)}</p>
+                <p class="text-[11px] text-cyan-300 mt-0.5">${msg.gift.price} ${msg.gift.currency}</p>
+                <button onclick="triggerFireworks('${msg.gift.color}')" class="mt-2.5 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-[10px] font-bold text-amber-300 border border-amber-400/40 transition">
+                  Запустить салют
+                </button>
+                <div class="text-[10px] text-slate-400 mt-1.5 flex items-center justify-end gap-1">
+                  <span>${msg.time}</span>
+                  ${statusSvg}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex ${isMe ? 'justify-end' : 'justify-start'} group">
+            <div class="max-w-[82%] sm:max-w-[68%] rounded-2xl px-4 py-2.5 ${isMe ? 'msg-out rounded-br-sm text-white' : 'msg-in rounded-bl-sm text-slate-100'} shadow-md relative">
+              ${!isMe && activeRoomId === 'global_nexus' ? `<p class="text-[11px] font-bold text-cyan-400 mb-0.5">@${escapeHtml(msg.sender)}</p>` : ''}
+              
+              ${msg.reply ? `
+                <div class="mb-1.5 pl-2 border-l-2 border-cyan-300 bg-black/25 rounded-r-lg py-1 px-2 text-[11px]">
+                  <p class="font-bold text-cyan-300">@${escapeHtml(msg.reply.sender)}</p>
+                  <p class="opacity-80 truncate">${escapeHtml(msg.reply.text)}</p>
+                </div>
+              ` : ''}
+
+              ${msg.image ? `<img src="${msg.image}" alt="Photo" class="rounded-xl max-h-64 w-auto object-cover mb-2 border border-white/10" />` : ''}
+              ${msg.text ? `<p class="text-xs sm:text-sm leading-relaxed selectable break-words">${escapeHtml(msg.text)}</p>` : ''}
+              
+              ${translated ? `
+                <div class="mt-1.5 pt-1.5 border-t border-white/15 text-[11px] text-cyan-200 italic">
+                  ${escapeHtml(translated)}
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-end gap-2 mt-1">
+                ${msg.text ? `<button onclick="translateSingleMessage('${msg.id}')" class="opacity-0 group-hover:opacity-80 hover:!opacity-100 text-[10px] text-cyan-200 underline transition">Перевести</button>` : ''}
+                <button onclick="setReplyTo('${msg.id}')" class="opacity-0 group-hover:opacity-80 hover:!opacity-100 text-[10px] underline transition">Ответить</button>
+                ${isMe ? `<button onclick="deleteMyMessage('${msg.id}')" class="opacity-0 group-hover:opacity-80 hover:!opacity-100 text-[10px] text-rose-200 underline transition">Удалить</button>` : ''}
+                <span class="text-[10px] opacity-75">${msg.time}</span>
+                ${statusSvg}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    }
+
+    function dispatchMessageObject(msgObj) {
+      stateCache.messages.push(msgObj);
+      persistState();
+      renderChatList();
+      renderActiveMessages();
+
+      // 1. Broadcast via Supabase Realtime immediately to friend's device
+      if (realtimeRoom) {
+        realtimeRoom.send({
+          type: 'broadcast',
+          event: 'chat_message',
+          payload: msgObj
+        });
+      }
+
+      // 2. Persist to Postgres table
+      if (sb) {
+        sb.from('nexus_messages').insert({
+          id: msgObj.id,
+          room_id: msgObj.roomId,
+          sender: msgObj.sender,
+          recipient: msgObj.recipient,
+          text: msgObj.text || '',
+          image: msgObj.image || null,
+          gift_json: msgObj.gift || null,
+          reply_json: msgObj.reply || null,
+          read_status: false
+        }).then(() => {}).catch(() => {});
+      }
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      const msgObj = {
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        roomId: activeRoomId,
+        sender: currentUser.username,
+        recipient: activePeerUsername || 'all',
+        text: text,
+        reply: replyToMessage,
+        time: getCurrentTimeStr(),
+        timestamp: Date.now(),
+        read: activePeerUsername === currentUser.username
+      };
+
+      input.value = '';
+      cancelReply();
+      dispatchMessageObject(msgObj);
+    }
+
+    async function handleChatImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !currentUser) return;
+      const compressed = await compressImageFile(file, 720, 0.78);
+      const msgObj = {
+        id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        roomId: activeRoomId,
+        sender: currentUser.username,
+        recipient: activePeerUsername || 'all',
+        text: '',
+        image: compressed,
+        time: getCurrentTimeStr(),
+        timestamp: Date.now(),
+        read: false
+      };
+      dispatchMessageObject(msgObj);
+    }
+
+    // Friend Search Modal
+    function openFindFriendModal() {
+      syncUsersFromSupabase(true);
+      filterFriendsDirectory();
+      document.getElementById('findFriendModal').classList.remove('hidden');
+    }
+
+    function filterFriendsDirectory() {
+      const q = normalizeUsername(document.getElementById('friendSearchInput').value);
+      const list = document.getElementById('friendDirectoryList');
+      const users = Object.values(stateCache.users).filter(u =>
+        u.username !== currentUser.username &&
+        (u.username.includes(q) || (u.displayName && u.displayName.toLowerCase().includes(q)))
+      );
+
+      list.innerHTML = users.map(u => `
+        <div onclick="closeModal('findFriendModal'); openDirectChatWith('${u.username}')" class="cursor-pointer flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 transition">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full overflow-hidden bg-slate-800">${getAvatarMarkup(u)}</div>
+            <div>
+              <p class="text-xs font-bold text-white">${escapeHtml(u.displayName || u.username)}</p>
+              <p class="text-[11px] text-cyan-400">@${escapeHtml(u.username)}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-[11px] font-bold">Чат</span>
+        </div>
+      `).join('');
+    }
+
+    function startDirectChatByInput() {
+      const target = normalizeUsername(document.getElementById('friendSearchInput').value);
+      if (!target) return;
+      closeModal('findFriendModal');
+      document.getElementById('friendSearchInput').value = '';
+      openDirectChatWith(target);
+    }
+
+    function openPeerProfileModal() {
+      if (!activePeerUsername) return;
+      const peer = stateCache.users[activePeerUsername] || { username: activePeerUsername, displayName: `@${activePeerUsername}`, bio: 'Пользователь NEXUS' };
+      document.getElementById('peerNameTitle').textContent = peer.displayName || `@${peer.username}`;
+      document.getElementById('peerHandleTitle').textContent = `@${peer.username}`;
+      document.getElementById('peerBioDesc').textContent = peer.bio || 'Участник крипто-мессенджера NEXUS';
+      document.getElementById('peerAvatarBox').innerHTML = getAvatarMarkup(peer);
+      const bannerBox = document.getElementById('peerBannerBox');
+      bannerBox.style.backgroundImage = peer.bannerCustom ? `url(${peer.bannerCustom})` : (peer.bannerGradient || 'linear-gradient(135deg, #0891b2 0%, #4f46e5 100%)');
+      document.getElementById('peerProfileModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. ANIMATED GIFTS SYSTEM (DELIVERS TO FRIEND IN REAL TIME)
+    // =========================================================================
+    const EXTENDED_GIFTS_CATALOG = [
+      {
+        id: 'cyber_dragon',
+        name: 'Кибер-Дракон NEXUS',
+        price: 150,
+        currency: 'MIS',
+        rarity: 'Легендарный',
+        fxMode: 'dragon_spiral',
+        color: '#00f0ff',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <defs><linearGradient id="drgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f0ff"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="46" fill="url(#drgG)" fill-opacity="0.16"/>
+          <path d="M30 78 C22 55, 42 28, 68 26 L88 18 L80 36 C94 46, 92 72, 72 84 C55 94, 38 90, 30 78 Z" fill="url(#drgG)"/>
+          <polygon points="54,42 74,36 66,54" fill="#ffffff" fill-opacity="0.85"/>
+          <circle cx="72" cy="40" r="3.5" fill="#07090f"/>
+          <path d="M24 86 Q60 104 96 82" stroke="#10b981" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'mis_crystal',
+        name: 'Кристалл MIs',
+        price: 50,
+        currency: 'MIS',
+        rarity: 'Редкий',
+        fxMode: 'crystal_pulse',
+        color: '#38bdf8',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <defs><linearGradient id="crystG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+          <polygon points="60,12 94,45 60,108 26,45" fill="url(#crystG)"/>
+          <polygon points="60,12 94,45 60,55" fill="#cffafe" fill-opacity="0.6"/>
+          <polygon points="60,12 26,45 60,55" fill="#0284c7" fill-opacity="0.5"/>
+          <polygon points="60,55 94,45 60,108" fill="#1d4ed8" fill-opacity="0.7"/>
+        </svg>`
+      },
+      {
+        id: 'emperor_crown',
+        name: 'Корона Императора',
+        price: 250,
+        currency: 'MIS',
+        rarity: 'Мифический',
+        fxMode: 'royal_burst',
+        color: '#fbbf24',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <defs><linearGradient id="crwG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+          <path d="M20 82 L26 40 L46 58 L60 28 L74 58 L94 40 L100 82 Z" fill="url(#crwG)"/>
+          <rect x="20" y="85" width="80" height="10" rx="4" fill="#f59e0b"/>
+          <circle cx="60" cy="24" r="5" fill="#fef08a"/>
+          <circle cx="26" cy="36" r="4" fill="#fef08a"/>
+          <circle cx="94" cy="36" r="4" fill="#fef08a"/>
+          <polygon points="60,56 67,66 60,76 53,66" fill="#00f0ff"/>
+        </svg>`
+      },
+      {
+        id: 'neuro_phoenix',
+        name: 'Нейро-Феникс',
+        price: 180,
+        currency: 'MIS',
+        rarity: 'Легендарный',
+        fxMode: 'phoenix_wings',
+        color: '#f43f5e',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <defs><linearGradient id="phxG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="55%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs>
+          <path d="M60 24 C74 24, 82 36, 76 48 L104 38 L86 64 C94 78, 78 96, 60 98 C42 96, 26 78, 34 64 L16 38 L44 48 C38 36, 46 24, 60 24 Z" fill="url(#phxG)"/>
+          <circle cx="60" cy="54" r="7" fill="#fef08a"/>
+        </svg>`
+      },
+      {
+        id: 'quantum_cube',
+        name: 'Квантовый Куб',
+        price: 65,
+        currency: 'MIS',
+        rarity: 'Редкий',
+        fxMode: 'quantum_grid',
+        color: '#a855f7',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <polygon points="60,20 96,40 96,80 60,100 24,80 24,40" fill="#1e1b4b" stroke="#a855f7" stroke-width="4"/>
+          <polyline points="24,40 60,60 96,40" fill="none" stroke="#c084fc" stroke-width="3"/>
+          <line x1="60" y1="60" x2="60" y2="100" stroke="#c084fc" stroke-width="3"/>
+          <circle cx="60" cy="60" r="8" fill="#00f0ff"/>
+        </svg>`
+      },
+      {
+        id: 'star_beacon',
+        name: 'Звёздный Маяк',
+        price: 120,
+        currency: 'MIS',
+        rarity: 'Эпический',
+        fxMode: 'beacon_rays',
+        color: '#22d3ee',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <line x1="60" y1="10" x2="60" y2="105" stroke="#22d3ee" stroke-width="3" stroke-dasharray="6 4"/>
+          <polygon points="44,96 76,96 68,42 52,42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+          <polygon points="60,22 104,10 104,34" fill="#22d3ee" fill-opacity="0.35"/>
+          <circle cx="60" cy="34" r="9" fill="#fef08a"/>
+        </svg>`
+      },
+      {
+        id: 'samurai_mask',
+        name: 'Маска Кибер-Самурая',
+        price: 135,
+        currency: 'MIS',
+        rarity: 'Эпический',
+        fxMode: 'blade_sparks',
+        color: '#ef4444',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <path d="M24 38 L60 22 L96 38 L88 76 L60 98 L32 76 Z" fill="#18181b" stroke="#ef4444" stroke-width="3.5"/>
+          <polygon points="54,18 60,6 66,18" fill="#fbbf24"/>
+          <line x1="36" y1="54" x2="54" y2="58" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+          <line x1="84" y1="54" x2="66" y2="58" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'singularity_sphere',
+        name: 'Сфера Сингулярности',
+        price: 300,
+        currency: 'MIS',
+        rarity: 'Мифический',
+        fxMode: 'vortex_orbit',
+        color: '#c084fc',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <circle cx="60" cy="60" r="26" fill="#090d16" stroke="#c084fc" stroke-width="4"/>
+          <ellipse cx="60" cy="60" rx="46" ry="15" transform="rotate(-24 60 60)" fill="none" stroke="#00f0ff" stroke-width="3"/>
+          <ellipse cx="60" cy="60" rx="46" ry="15" transform="rotate(24 60 60)" fill="none" stroke="#f472b6" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 'emerald_heart',
+        name: 'Изумрудное Сердце Сети',
+        price: 55,
+        currency: 'MIS',
+        rarity: 'Редкий',
+        fxMode: 'crystal_pulse',
+        color: '#10b981',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-pulse-glow">
+          <path d="M60 98 C60 98 18 70 18 42 C18 27 30 18 43 18 C51 18 57 22 60 28 C63 22 69 18 77 18 C90 18 102 27 102 42 C102 70 60 98 60 98 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="2.5"/>
+          <polyline points="34,56 48,56 55,42 65,70 72,56 86,56" fill="none" stroke="#ecfdf5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'chrono_clock',
+        name: 'Хроно-Часы',
+        price: 140,
+        currency: 'MIS',
+        rarity: 'Эпический',
+        fxMode: 'vortex_orbit',
+        color: '#f59e0b',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <circle cx="60" cy="60" r="38" fill="#1c1917" stroke="#f59e0b" stroke-width="4.5"/>
+          <circle cx="60" cy="60" r="28" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="3 5"/>
+          <line x1="60" y1="60" x2="60" y2="38" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
+          <line x1="60" y1="60" x2="78" y2="68" stroke="#00f0ff" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'plasma_blade',
+        name: 'Плазменный Меч',
+        price: 75,
+        currency: 'MIS',
+        rarity: 'Редкий',
+        fxMode: 'blade_sparks',
+        color: '#38bdf8',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <line x1="28" y1="92" x2="90" y2="24" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+          <line x1="28" y1="92" x2="90" y2="24" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
+          <line x1="34" y1="74" x2="46" y2="86" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'creator_throne',
+        name: 'Трон Создателя',
+        price: 500,
+        currency: 'MIS',
+        rarity: 'Мифический',
+        fxMode: 'royal_burst',
+        color: '#facc15',
+        svg: `<svg viewBox="0 0 120 120" class="w-20 h-20 animate-float">
+          <path d="M32 94 L32 34 L46 22 L60 32 L74 22 L88 34 L88 94 Z" fill="#451a03" stroke="#facc15" stroke-width="3.5"/>
+          <rect x="26" y="72" width="68" height="12" rx="4" fill="#eab308"/>
+          <rect x="28" y="84" width="64" height="12" rx="3" fill="#ca8a04"/>
+          <polygon points="60,44 66,54 60,64 54,54" fill="#00f0ff"/>
+        </svg>`
+      }
+    ];
+    GIFTS_CATALOG.splice(0, GIFTS_CATALOG.length, ...EXTENDED_GIFTS_CATALOG);
+
+    // Seed real base users (evdo, tester & test_profile)
+    const SEED_USERS_UPDATED = {
+      evdo: {
+        username: 'evdo',
+        password: 'evdo_man51046',
+        displayName: 'evdo • Основатель NEXUS',
+        bio: 'Главный администратор и создатель экосистемы NEXUS & криптовалюты MIs.',
+        isAdmin: true,
+        isPremium: true,
+        misBalance: 999999,
+        nexBalance: 999999,
+        avatarCustom: null,
+        bannerCustom: null,
+        bannerGradient: 'linear-gradient(135deg, #f59e0b 0%, #7c3aed 50%, #07090f 100%)',
+        gifts: [GIFTS_CATALOG[2], GIFTS_CATALOG[0], GIFTS_CATALOG[11]]
+      },
+      tester: {
+        username: 'tester',
+        password: '123456',
+        displayName: 'Тестер Сети NEXUS',
+        bio: 'Аккаунт для проверки доставки сообщений, переводов MIs и подарков.',
+        isAdmin: false,
+        isPremium: true,
+        misBalance: 2500,
+        nexBalance: 250,
+        avatarCustom: null,
+        bannerCustom: null,
+        bannerGradient: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 55%, #090d16 100%)',
+        gifts: [GIFTS_CATALOG[1], GIFTS_CATALOG[4]]
+      }
+    };
+    Object.assign(SEED_USERS, SEED_USERS_UPDATED);
+    stateCache.users = { ...SEED_USERS, ...(stateCache.users || {}) };
+
+    function quickTestProfileLogin() {
+      const testUser = {
+        username: 'tester',
+        password: stateCache.users.tester?.password || '123456',
+        displayName: stateCache.users.tester?.displayName || 'Тестер Подарков NEXUS',
+        bio: stateCache.users.tester?.bio || 'Тестовый профиль с балансом 2,500 MIs и 250 NEX для проверки подарков и чатов.',
+        isAdmin: false,
+        isPremium: true,
+        misBalance: Math.max(2500, Number(stateCache.users.tester?.misBalance || 2500)),
+        nexBalance: Math.max(250, Number(stateCache.users.tester?.nexBalance || 250)),
+        avatarCustom: stateCache.users.tester?.avatarCustom || null,
+        bannerCustom: stateCache.users.tester?.bannerCustom || null,
+        bannerGradient: stateCache.users.tester?.bannerGradient || 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 55%, #090d16 100%)',
+        gifts: stateCache.users.tester?.gifts || [GIFTS_CATALOG[1]]
+      };
+      stateCache.users.tester = testUser;
+      currentUser = testUser;
+      persistState();
+      completeLogin();
+      showToast('Вход в Тест-Профиль выполнен', 'На балансе 2,500 MIs и 250 NEX — тестируйте 12 подарков!', 'cyan');
+    }
+
+    function sendAnimatedGift(giftId) {
+      const gift = GIFTS_CATALOG.find(g => g.id === giftId);
+      if (!gift || !currentUser) return;
+
+      if (Number(currentUser.misBalance) < gift.price) {
+        showToast('Недостаточно MIs', 'Пополните баланс в кошельке MIs.', 'rose');
+        return;
+      }
+
+      const recipientUser = activePeerUsername || currentUser.username;
+
+      currentUser.misBalance = Number(currentUser.misBalance) - gift.price;
+      stateCache.users[currentUser.username] = currentUser;
+
+      if (stateCache.users[recipientUser]) {
+        stateCache.users[recipientUser].gifts = stateCache.users[recipientUser].gifts || [];
+        stateCache.users[recipientUser].gifts.unshift(gift);
+      }
+
+      stateCache.transactions.unshift({
+        id: 'tx_g_' + Date.now(),
+        title: `Подарок «${gift.name}» для @${recipientUser}`,
+        amount: `-${gift.price} MIs`,
+        date: getCurrentTimeStr()
+      });
+
+      persistState();
+      broadcastUserProfile(currentUser);
+
+      const msgObj = {
+        id: 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        roomId: activeRoomId,
+        sender: currentUser.username,
+        recipient: recipientUser,
+        gift: gift,
+        time: getCurrentTimeStr(),
+        timestamp: Date.now(),
+        read: false
+      };
+      dispatchMessageObject(msgObj);
+
+      closeModal('giftModal');
+      refreshAllUI();
+      triggerFireworks(gift.color, gift.fxMode || 'royal_burst');
+      playNotificationTone('gift');
+      showToast(`Подарок отправлен @${recipientUser}!`, `«${gift.name}» доставлен в реальном времени.`, 'gold');
+    }
+
+    // Enhanced Canvas Particle Engine tailored per Gift Mode
+    function triggerFireworks(primaryColor = '#00f0ff', fxMode = 'royal_burst') {
+      const canvas = document.getElementById('fxCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = [primaryColor, '#fbbf24', '#8b5cf6', '#10b981', '#38bdf8', '#f43f5e'];
+      const burstsCount = (fxMode === 'royal_burst' || fxMode === 'dragon_spiral') ? 7 : 5;
+
+      for (let b = 0; b < burstsCount; b++) {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6);
+        const cy = canvas.height * (0.2 + Math.random() * 0.45);
+        for (let i = 0; i < 46; i++) {
+          const angle = (Math.PI * 2 * i) / 46 + (fxMode === 'dragon_spiral' ? b * 0.4 : 0);
+          const speed = (fxMode === 'vortex_orbit' ? 3.2 : 2.2) + Math.random() * 6.5;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            size: 3.5 + Math.random() * 4.2,
+            color: colors[(i + b) % colors.length],
+            shape: (fxMode === 'crystal_pulse' || fxMode === 'blade_sparks') ? 'diamond' : (i % 2 === 0 ? 'diamond' : 'circle')
+          });
+        }
+      }
+
+      let frame = 0;
+      function animateFx() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.alpha <= 0) return;
+          alive = true;
+          if (fxMode === 'vortex_orbit' || fxMode === 'dragon_spiral') {
+            const tmpVx = p.vx;
+            p.vx = p.vx * 0.985 - p.vy * 0.08;
+            p.vy = p.vy * 0.985 + tmpVx * 0.08;
+          } else {
+            p.vy += 0.08;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.014;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          if (p.shape === 'diamond') {
+            ctx.moveTo(p.x, p.y - p.size);
+            ctx.lineTo(p.x + p.size, p.y);
+            ctx.lineTo(p.x, p.y + p.size);
+            ctx.lineTo(p.x - p.size, p.y);
+            ctx.closePath();
+          } else {
+            ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        });
+
+        frame++;
+        if (alive && frame < 135) {
+          requestAnimationFrame(animateFx);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateFx();
+    }
+
+    // =========================================================================
+    // 11. SOCIAL FEED (REAL-TIME POSTS)
+    // =========================================================================
+    async function handlePostImageSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      pendingPostImage = await compressImageFile(file, 800, 0.8);
+      document.getElementById('newPostImagePreview').src = pendingPostImage;
+      document.getElementById('newPostImagePreviewBox').classList.remove('hidden');
+    }
+
+    function clearNewPostImage() {
+      pendingPostImage = null;
+      document.getElementById('newPostImagePreviewBox').classList.add('hidden');
+    }
+
+    function publishPost() {
+      const text = document.getElementById('newPostText').value.trim();
+      if (!text && !pendingPostImage) return;
+
+      const postObj = {
+        id: 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        authorUsername: currentUser.username,
+        authorName: currentUser.displayName,
+        avatarCustom: currentUser.avatarCustom || null,
+        isAdmin: currentUser.isAdmin,
+        time: getCurrentTimeStr(),
+        text: text,
+        image: pendingPostImage,
+        likes: 1,
+        likedBy: [currentUser.username]
+      };
+
+      stateCache.posts.unshift(postObj);
+      persistState();
+
+      if (realtimeRoom) {
+        realtimeRoom.send({ type: 'broadcast', event: 'new_post', payload: postObj });
+      }
+      if (sb) {
+        sb.from('nexus_posts').insert({
+          id: postObj.id,
+          author_username: postObj.authorUsername,
+          author_name: postObj.authorName,
+          avatar_custom: postObj.avatarCustom,
+          is_admin: postObj.isAdmin,
+          text: postObj.text,
+          image: postObj.image,
+          likes: 1
+        }).then(() => {}).catch(() => {});
+      }
+
+      document.getElementById('newPostText').value = '';
+      clearNewPostImage();
+      renderFeed();
+      showToast('Запись опубликована', 'Ваш пост виден всем пользователям NEXUS.', 'cyan');
+    }
+
+    function togglePostLike(postId) {
+      const post = stateCache.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.likedBy = post.likedBy || [];
+      const idx = post.likedBy.indexOf(currentUser.username);
+      if (idx === -1) {
+        post.likedBy.push(currentUser.username);
+        post.likes = (post.likes || 0) + 1;
+      } else {
+        post.likedBy.splice(idx, 1);
+        post.likes = Math.max(0, (post.likes || 1) - 1);
+      }
+      persistState();
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feedPostsContainer');
+      container.innerHTML = stateCache.posts.map(post => {
+        const liked = post.likedBy && post.likedBy.includes(currentUser.username);
+        const authorObj = stateCache.users[post.authorUsername] || { username: post.authorUsername, avatarCustom: post.avatarCustom, isAdmin: post.isAdmin };
+        return `
+          <article class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div onclick="openDirectChatWith('${post.authorUsername}'); switchMainSection('chats');" class="cursor-pointer flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full overflow-hidden bg-slate-800 border border-white/10">
+                  ${getAvatarMarkup(authorObj)}
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="font-bold text-sm text-white">${escapeHtml(post.authorName)}</h4>
+                    ${post.isAdmin ? `<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19h20v2H2v-2zm1-11l5 4 4-7 4 7 5-4-2 9H5L3 8z"/></svg>` : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-400">@${escapeHtml(post.authorUsername)} • ${post.time}</p>
+                </div>
+              </div>
+            </div>
+
+            ${post.text ? `<p class="text-sm text-slate-200 leading-relaxed selectable">${escapeHtml(post.text)}</p>` : ''}
+            ${post.image ? `<img src="${post.image}" alt="Post" class="w-full max-h-96 object-cover rounded-2xl border border-white/10" />` : ''}
+
+            <div class="pt-2 border-t border-slate-800/80 flex items-center gap-4">
+              <button onclick="togglePostLike('${post.id}')" class="flex items-center gap-1.5 text-xs font-semibold ${liked ? 'text-rose-400' : 'text-slate-400 hover:text-white'} transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span>${post.likes || 0}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. PROFILE CUSTOMIZATION (AVATAR, BANNER, BIO, PREMIUM)
+    // =========================================================================
+    async function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentUser.avatarCustom = await compressImageFile(file, 320, 0.82);
+      stateCache.users[currentUser.username] = currentUser;
+      persistState();
+      broadcastUserProfile(currentUser);
+      refreshAllUI();
+      showToast('Аватарка обновлена!', 'Теперь все ваши друзья видят новый аватар.', 'cyan');
+    }
+
+    async function handleBannerUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentUser.bannerCustom = await compressImageFile(file, 960, 0.8);
+      stateCache.users[currentUser.username] = currentUser;
+      persistState();
+      broadcastUserProfile(currentUser);
+      refreshAllUI();
+      showToast('Баннер профиля обновлён!', 'Новая шапка профиля сохранена.', 'cyan');
+    }
+
+    function setPresetBanner(gradientCss) {
+      currentUser.bannerCustom = null;
+      currentUser.bannerGradient = gradientCss;
+      stateCache.users[currentUser.username] = currentUser;
+      persistState();
+      broadcastUserProfile(currentUser);
+      refreshAllUI();
+    }
+
+    function toggleProfileEditForm() {
+      const form = document.getElementById('profileEditForm');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('editNameInput').value = currentUser.displayName;
+        document.getElementById('editBioInput').value = currentUser.bio || '';
+      }
+    }
+
+    function saveProfileEdits() {
+      const newName = document.getElementById('editNameInput').value.trim();
+      const newBio = document.getElementById('editBioInput').value.trim();
+      if (newName) currentUser.displayName = newName;
+      currentUser.bio = newBio;
+      stateCache.users[currentUser.username] = currentUser;
+      persistState();
+      broadcastUserProfile(currentUser);
+      document.getElementById('profileEditForm').classList.add('hidden');
+      refreshAllUI();
+      showToast('Профиль сохранён', 'Данные обновлены в реальном времени.', 'emerald');
+    }
+
+    function renderProfileGifts() {
+      const grid = document.getElementById('profileGiftsGrid');
+      const gifts = currentUser.gifts || [];
+      if (gifts.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-slate-500">Витрина пуста. Подарите подарок себе или получите от друга в чате!</p>`;
+        return;
+      }
+      grid.innerHTML = gifts.map((g, idx) => `
+        <div class="glass-card rounded-2xl p-3 flex flex-col items-center text-center border border-slate-800 hover:border-amber-400/50 transition">
+          <div onclick="triggerFireworks('${g.color}', '${g.fxMode || 'royal_burst'}')" class="cursor-pointer flex flex-col items-center">
+            ${g.svg}
+            <span class="font-bold text-xs text-white mt-1 line-clamp-1">${escapeHtml(g.name)}</span>
+            <span class="text-[10px] text-amber-300">${g.price} ${g.currency}</span>
+          </div>
+          <button type="button" onclick="removeShowcaseGift(${idx})" class="mt-2 px-2 py-0.5 rounded-lg bg-slate-800/90 hover:bg-rose-500/20 text-[10px] text-slate-400 hover:text-rose-300 transition">
+            Снять с витрины
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeShowcaseGift(index) {
+      if (!currentUser || !Array.isArray(currentUser.gifts)) return;
+      currentUser.gifts.splice(index, 1);
+      stateCache.users[currentUser.username] = currentUser;
+      persistState();
+      broadcastUserProfile(currentUser);
+      renderProfileGifts();
+      showToast('Подарок снят с витрины', 'Витрина профиля обновлена.', 'cyan');
+    }
+
+    function openPremiumModal() {
+      document.getElementById('premiumModal').classList.remove('hidden');
+    }
+
+    function activatePremium() {
+      if (currentUser.isPremium) {
+        showToast('NEXUS Premium уже активен!', 'Все привилегии включены.', 'gold');
+        closeModal('premiumModal');
+        return;
+      }
+      if (Number(currentUser.misBalance) < 50) {
+        showToast('Недостаточно MIs', 'Требуется 50 MIs.', 'rose');
+        return;
+      }
+      currentUser.misBalance = Number(currentUser.misBalance) - 50;
+      currentUser.isPremium = true;
+      stateCache.users[currentUser.username] = currentUser;
+      stateCache.transactions.unshift({ id: 'tx_p_' + Date.now(), title: 'Активация NEXUS Premium', amount: '-50 MIs', date: getCurrentTimeStr() });
+      persistState();
+      broadcastUserProfile(currentUser);
+      closeModal('premiumModal');
+      refreshAllUI();
+      triggerFireworks('#8b5cf6');
+      showToast('NEXUS Premium активирован!', 'Голографическая рамка и бонусы включены.', 'gold');
+    }
+
+    // =========================================================================
+    // 13. CRYPTO WALLET (REAL TRANSFERS TO FRIENDS, SWAP, CHART) & ADMIN
+    // =========================================================================
+    function openTransferModal() {
+      document.getElementById('transferModal').classList.remove('hidden');
+    }
+
+    function openQuickChatTransfer() {
+      if (activePeerUsername) {
+        document.getElementById('txRecipientInput').value = '@' + activePeerUsername;
+      }
+      openTransferModal();
+    }
+
+    function executeTransfer() {
+      const recipientRaw = document.getElementById('txRecipientInput').value;
+      const recipient = normalizeUsername(recipientRaw);
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const currency = document.getElementById('txCurrencySelect').value;
+
+      if (!recipient || isNaN(amount) || amount <= 0) {
+        showToast('Ошибка ввода', 'Укажите @username получателя и сумму.', 'rose');
+        return;
+      }
+      if (recipient === currentUser.username) {
+        showToast('Ошибка перевода', 'Нельзя перевести средства самому себе.', 'rose');
+        return;
+      }
+
+      if (currency === 'MIS') {
+        if (Number(currentUser.misBalance) < amount) {
+          showToast('Недостаточно MIs', 'Проверьте баланс.', 'rose');
+          return;
+        }
+        currentUser.misBalance = Number(currentUser.misBalance) - amount;
+        if (!stateCache.users[recipient]) {
+          stateCache.users[recipient] = { username: recipient, displayName: `@${recipient}`, misBalance: 250, nexBalance: 1000 };
+        }
+        stateCache.users[recipient].misBalance = Number(stateCache.users[recipient].misBalance || 0) + amount;
+      } else {
+        if (Number(currentUser.nexBalance) < amount) {
+          showToast('Недостаточно NEX', 'Проверьте баланс.', 'rose');
+          return;
+        }
+        currentUser.nexBalance = Number(currentUser.nexBalance) - amount;
+        if (!stateCache.users[recipient]) {
+          stateCache.users[recipient] = { username: recipient, displayName: `@${recipient}`, misBalance: 250, nexBalance: 1000 };
+        }
+        stateCache.users[recipient].nexBalance = Number(stateCache.users[recipient].nexBalance || 0) + amount;
+      }
+
+      stateCache.users[currentUser.username] = currentUser;
+      stateCache.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        title: `Перевод для @${recipient}`,
+        amount: `-${amount} ${currency}`,
+        date: getCurrentTimeStr()
+      });
+
+      persistState();
+      broadcastUserProfile(currentUser);
+      broadcastUserProfile(stateCache.users[recipient]);
+
+      // Notify recipient in DM chat
+      const dmRoom = getDmRoomId(currentUser.username, recipient);
+      dispatchMessageObject({
+        id: 'pay_' + Date.now(),
+        roomId: dmRoom,
+        sender: currentUser.username,
+        recipient: recipient,
+        text: `Криптоперевод NEXUS: отправлено ${amount} ${currency} на баланс @${recipient}`,
+        time: getCurrentTimeStr(),
+        timestamp: Date.now(),
+        read: false
+      });
+
+      closeModal('transferModal');
+      refreshAllUI();
+      showToast('Перевод выполнен!', `${amount} ${currency} зачислено на счёт @${recipient}.`, 'emerald');
+    }
+
+    function openSwapModal() {
+      document.getElementById('swapModal').classList.remove('hidden');
+    }
+
+    function executeSwap() {
+      const misAmt = parseFloat(document.getElementById('swapMisAmount').value);
+      if (isNaN(misAmt) || misAmt <= 0 || Number(currentUser.misBalance) < misAmt) {
+        showToast('Ошибка обмена', 'Недостаточно MIs.', 'rose');
+        return;
+      }
+      const nexGained = misAmt * 10;
+      currentUser.misBalance = Number(currentUser.misBalance) - misAmt;
+      currentUser.nexBalance = Number(currentUser.nexBalance) + nexGained;
+      stateCache.users[currentUser.username] = currentUser;
+      stateCache.transactions.unshift({
+        id: 'sw_' + Date.now(),
+        title: `Обмен ${misAmt} MIs → ${nexGained} NEX`,
+        amount: `+${nexGained} NEX`,
+        date: getCurrentTimeStr()
+      });
+      persistState();
+      broadcastUserProfile(currentUser);
+      closeModal('swapModal');
+      refreshAllUI();
+      showToast('Обмен завершён!', `Получено +${nexGained} NEX Stars.`, 'cyan');
+    }
+
+    function stakeMineMis() {
+      const reward = currentUser.isPremium ? 25 : 15;
+      currentUser.misBalance = Number(currentUser.misBalance) + reward;
+      stateCache.users[currentUser.username] = currentUser;
+      stateCache.transactions.unshift({
+        id: 'stk_' + Date.now(),
+        title: `Награда за стейкинг MIs`,
+        amount: `+${reward} MIs`,
+        date: getCurrentTimeStr()
+      });
+      persistState();
+      broadcastUserProfile(currentUser);
+      refreshAllUI();
+      showToast(`Начислено +${reward} MIs!`, 'Стейкинг-награда зачислена на кошелёк.', 'emerald');
+    }
+
+    function drawMarketChart() {
+      const canvas = document.getElementById('misMarketCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 600;
+      canvas.height = rect.height || 110;
+      const ctx = canvas.getContext('2d');
+
+      const points = [2.10, 2.18, 2.15, 2.29, 2.34, 2.28, 2.45, 2.52, 2.49, 2.64];
+      const w = canvas.width;
+      const h = canvas.height;
+      const minP = Math.min(...points) * 0.96;
+      const maxP = Math.max(...points) * 1.03;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const coords = points.map((p, idx) => ({
+        x: (idx / (points.length - 1)) * w,
+        y: h - ((p - minP) / (maxP - minP)) * (h - 16) - 8
+      }));
+
+      // Fill gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(0, 240, 255, 0.32)');
+      grad.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      coords.forEach(c => ctx.lineTo(c.x, c.y));
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Line
+      ctx.beginPath();
+      coords.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // End dot
+      const last = coords[coords.length - 1];
+      ctx.beginPath();
+      ctx.arc(last.x - 4, last.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fill();
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById('txHistoryList');
+      if (!stateCache.transactions || stateCache.transactions.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500">Транзакций пока нет.</p>`;
+        return;
+      }
+      list.innerHTML = stateCache.transactions.map(tx => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/80 border border-slate-800/80">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-white">${escapeHtml(tx.title)}</p>
+            <p class="text-[11px] text-slate-400">${tx.date}</p>
+          </div>
+          <span class="text-xs sm:text-sm font-bold ${tx.amount.startsWith('+') ? 'text-emerald-400' : 'text-rose-400'}">
+            ${escapeHtml(tx.amount)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // Superadmin Actions (evdo)
+    function adminExecuteGrant() {
+      if (!currentUser || !currentUser.isAdmin) return;
+      const targetInput = normalizeUsername(document.getElementById('adminTargetUser').value);
+      const target = targetInput || currentUser.username;
+      const amount = parseFloat(document.getElementById('adminGrantAmount').value) || 0;
+      const type = document.getElementById('adminGrantType').value;
+
+      if (!stateCache.users[target]) {
+        stateCache.users[target] = {
+          username: target,
+          displayName: `@${target}`,
+          isAdmin: target === 'evdo',
+          isPremium: false,
+          misBalance: 250,
+          nexBalance: 1000,
+          gifts: []
+        };
+      }
+
+      if (type === 'MIS') {
+        stateCache.users[target].misBalance = Number(stateCache.users[target].misBalance || 0) + amount;
+        showToast('MIs начислены', `+${amount.toLocaleString()} MIs выдано для @${target}.`, 'gold');
+      } else if (type === 'NEX') {
+        stateCache.users[target].nexBalance = Number(stateCache.users[target].nexBalance || 0) + amount;
+        showToast('NEX начислены', `+${amount.toLocaleString()} NEX выдано для @${target}.`, 'gold');
+      } else if (type === 'PREMIUM') {
+        stateCache.users[target].isPremium = true;
+        showToast('NEXUS Premium выдан', `Статус Premium активирован для @${target}.`, 'gold');
+      }
+
+      if (target === currentUser.username) {
+        currentUser = stateCache.users[target];
+      }
+
+      persistState();
+      broadcastUserProfile(stateCache.users[target]);
+      refreshAllUI();
+    }
+
+    function adminSendGlobalBroadcast() {
+      if (!currentUser || !currentUser.isAdmin) return;
+      const input = document.getElementById('adminBroadcastText');
+      const text = (input ? input.value : '').trim();
+      if (!text) return;
+
+      if (realtimeRoom) {
+        realtimeRoom.send({
+          type: 'broadcast',
+          event: 'global_alert',
+          payload: { sender: currentUser.username, text }
+        });
+      }
+
+      dispatchMessageObject({
+        id: 'alert_' + Date.now(),
+        roomId: 'global_nexus',
+        sender: currentUser.username,
+        recipient: 'all',
+        text: `ОБЪЯВЛЕНИЕ СЕТИ NEXUS: ${text}`,
+        time: getCurrentTimeStr(),
+        timestamp: Date.now(),
+        read: false
+      });
+
+      input.value = '';
+      showToast('Глобальное оповещение отправлено', 'Все подключённые пользователи получили уведомление.', 'gold');
+    }
+
+    // =========================================================================
+    // 14. SQL SETUP MODAL & TOASTS
+    // =========================================================================
+    function openSqlModal() {
+      document.getElementById('sqlModal').classList.remove('hidden');
+    }
+
+    function copySqlCode() {
+      const text = document.getElementById('sqlCodeBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('SQL-скрипт скопирован!', 'Вставьте его в Supabase Dashboard → SQL Editor и нажмите Run.', 'cyan');
+    }
+
+    async function testSupabaseTables() {
+      const diagText = document.getElementById('sqlDiagText');
+      const diagDot = document.getElementById('sqlDiagDot');
+      if (!sb) {
+        diagText.textContent = 'Ошибка инициализации клиента Supabase';
+        diagDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        return;
+      }
+      diagText.textContent = 'Проверка подключения к таблицам...';
+      const { error } = await sb.from('nexus_users').select('username').limit(1);
+      if (!error) {
+        diagText.textContent = 'Успешно! Таблицы Postgres подключены и синхронизируются.';
+        diagDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        showToast('База данных готова!', 'Все таблицы Supabase работают корректно.', 'emerald');
+      } else {
+        diagText.textContent = 'Таблицы ещё не созданы — скопируйте SQL ниже и выполните в Supabase.';
+        diagDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        showToast('Выполните SQL-скрипт', 'Скопируйте код из окна и запустите в Supabase SQL Editor.', 'gold');
+      }
+    }
+
+    function showToast(title, subtitle = '', accent = 'cyan') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        cyan: 'border-cyan-400/50 text-cyan-300',
+        gold: 'border-amber-400/60 text-amber-300',
+        rose: 'border-rose-400/60 text-rose-300',
+        emerald: 'border-emerald-400/60 text-emerald-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto glass-card rounded-2xl p-3.5 border ${colors[accent] || colors.cyan} shadow-2xl transform transition-all duration-300`;
+      el.innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-white">${escapeHtml(title)}</p>
+            ${subtitle ? `<p class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(subtitle)}</p>` : ''}
+          </div>
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 15. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initRealtimeNetwork();
+
+      const savedSession = localStorage.getItem('nexus_session_user_v2');
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.username) {
+            currentUser = stateCache.users[parsed.username] || parsed;
+            completeLogin();
+          }
+        } catch (e) {}
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('sectionWallet').classList.contains('hidden')) {
+        drawMarketChart();
+      }
+    });
+  </script>
 </body>
 </html>
