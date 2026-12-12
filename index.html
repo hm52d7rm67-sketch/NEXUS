@@ -156,8 +156,16 @@ async function loadMsgs(){
 async function enter(uid){
   if(S.uid===uid&&S.me) return;
   S.uid=uid;
-  const {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();
-  if(error||!data){toast('Профиль не найден');return}
+  let {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();
+  if(error&&error.code!=='PGRST116'){S.authErr='Ошибка базы: '+error.message+'. Проверьте, выполнен ли SQL в Supabase';S.uid=null;render();return}
+  if(!data){
+    // профиля ещё нет: создаём его сами (например, если триггер не сработал)
+    const {data:{user}}=await sb.auth.getUser();
+    const nick=(user&&user.user_metadata&&user.user_metadata.nick)||((user&&user.email)||'user').split('@')[0];
+    const ins=await sb.from('profiles').insert({id:uid,nick,name:nick}).select('*').single();
+    if(ins.error){S.authErr='Не удалось создать профиль: '+ins.error.message;S.uid=null;render();return}
+    data=ins.data;
+  }
   S.me=data;
   await ensureKeys();
   await Promise.all([loadChats(),loadItems(),loadMeta()]);
@@ -176,7 +184,7 @@ async function doAuth(f){
     if(!data.session){S.authErr='Аккаунт создан, но нужен вход. Отключите подтверждение почты в Supabase';return render()}
   }else{
     const {error}=await sb.auth.signInWithPassword({email:nick+'@nexus.local',password:pass});
-    if(error){S.authErr='Неверный ник или пароль';return render()}
+    if(error){S.authErr=/not confirmed/i.test(error.message)?'Почта не подтверждена: отключите Confirm email в Supabase':'Вход не удался: '+error.message;return render()}
   }
 }
 function authHTML(){
