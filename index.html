@@ -3,967 +3,430 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NEXUS — мессенджер</title>
-<meta name="claude:search" content="Мессенджер NEXUS в стиле Telegram: регистрация, личные чаты с шифрованием, фото, аватары профиля, валюта NEX и внутренний токен MIs, анимированные подарки-рисунки, NFT, маркет, карта местоположения, карта NEX, карточки профиля, Premium, админ-панель и тестовые профили. Смайлики запрещены, только рисунки. Работает в браузере на ПК и Android.">
+<title>NEXUS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0e1621;--side:#17212b;--side2:#1e2c3a;--acc:#2aa3ef;--acc2:#7c5cff;--txt:#e8eef5;--mut:#7d8b99;--out:#2b5278;--in:#182533;--bad:#f87171;--gold:#f5c542;--line:#22303f}
-html,body{height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1621;color:#e8eef5;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:9px 13px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:600;transition:transform .12s,filter .12s;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:hover{filter:brightness(1.1)}
-button:active{transform:scale(.96)}
-button:disabled{opacity:.6;cursor:default}
-button.ghost{background:var(--side2)}
-button.danger{background:#7f1d1d}
-button.icon{background:none;padding:6px 8px}
-button.ghost.icon{background:var(--side2)}
-input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2b3a4c;background:var(--side);outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--acc)}
-.ic{display:block;flex:none}
-.muted{color:var(--mut);font-size:13px}
-.hidden{display:none!important}
-.logo{font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,var(--acc),var(--acc2),#f0abfc);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
-@keyframes shine{to{background-position:200% center}}
-#auth{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px}
-.card{background:var(--side);border-radius:16px;padding:18px;width:100%;max-width:380px;animation:up .35s ease both}
-@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.auth-f{display:grid;gap:10px;margin-top:12px}
-.err{color:var(--bad);font-size:14px;min-height:18px;margin-top:8px}
-#app{display:grid;grid-template-columns:340px 1fr;height:100vh;height:100dvh}
-#side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-#main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
-.sidehead{padding:12px;display:flex;align-items:center;gap:10px}
-.tabsrow{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto}
-.tabsrow button{background:var(--side2);color:var(--txt);padding:6px 10px;font-size:13px;white-space:nowrap}
-.tabsrow button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
-#bnav{display:none}
-.search{padding:0 10px 10px}
-.list{overflow-y:auto;flex:1;min-height:0}
-.item{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}
-.item:hover{background:var(--side2)}
-.item.on{background:#2b5278}
-.item .tx{flex:1;min-width:0}
-.item .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .pv{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .ts{font-size:11px;color:var(--mut);align-self:flex-start;margin-top:4px}
-.av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;overflow:hidden;font-size:18px;background-size:cover}
-.av img{width:100%;height:100%;object-fit:cover;display:block}
-.av.sm{width:36px;height:36px;font-size:15px}
-.av.xl{width:104px;height:104px;font-size:40px;border:4px solid var(--bg);margin-top:-52px}
-.prem{color:var(--gold);display:inline-flex;vertical-align:middle}
-.head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--side);border-bottom:1px solid var(--line);min-height:62px}
-.head .tt{flex:1;min-width:0}
-.head .tt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.back{display:none}
-#msgs{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:6px;min-height:0}
-.rm{display:flex}
-.rm.out{justify-content:flex-end}
-.m{max-width:min(78%,520px);padding:7px 11px 5px;border-radius:14px;background:var(--in);animation:pop .3s cubic-bezier(.2,.9,.3,1.3) both;overflow-wrap:anywhere;box-shadow:0 1px 2px #0005}
-.m.out{background:var(--out)}
-.m .who{font-size:13px;color:var(--acc);font-weight:700;margin-bottom:2px}
-.m .tm{font-size:11px;color:var(--mut);text-align:right;margin-top:2px}
-.m .tm a{color:var(--bad);cursor:pointer;margin-left:6px}
-.pimg{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
-@keyframes pop{from{opacity:0;transform:scale(.85) translateY(6px)}to{opacity:1;transform:none}}
-.gbig{display:flex;justify-content:center;animation:bounce 1.2s ease infinite}
-.gname{text-align:center;font-size:13px}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) rotate(-5deg)}}
-.composer{display:flex;gap:6px;align-items:flex-end;padding:10px;background:var(--side);border-top:1px solid var(--line)}
-.composer textarea{resize:none;max-height:120px;min-height:42px;flex:1}
-.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:10px;background:var(--side);border-top:1px solid var(--line)}
-.gifts button{background:var(--side2);flex-direction:column;align-items:center;gap:4px;font-weight:500}
-.page{padding:0 0 30px;overflow-y:auto;flex:1;min-height:0}
-.pcard{background:var(--side);border-radius:14px;margin:12px;overflow:hidden}
-.pbody{padding:0 16px 16px}
-.field{display:grid;gap:8px;margin-top:12px}
-.field label{font-size:13px;color:var(--mut)}
-.bal{font-size:34px;font-weight:800;color:var(--gold)}
-.mis{font-size:24px;font-weight:800;color:#7dd3fc}
+button{background:linear-gradient(135deg,#2aa3ef,#7c5cff);border:0;border-radius:10px;padding:9px 13px;color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:#1e2c3a}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2b3a4c;background:#17212b;outline:none}
+.muted{color:#7d8b99;font-size:13px}
+.err{color:#f87171;font-size:14px;min-height:18px;margin-top:8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-td button{padding:5px 8px;font-size:12px;margin:2px}
-.addr{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:var(--side2);padding:8px;border-radius:8px;margin-top:4px}
-.empty{color:var(--mut);text-align:center;padding:40px 16px}
-.conn{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--side2);padding:8px 14px;border-radius:10px;font-size:14px;z-index:40}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--side2);padding:10px 16px;border-radius:12px;z-index:60;box-shadow:0 8px 24px #0008;animation:up .3s ease both;font-size:14px;max-width:90vw;text-align:center}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;pointer-events:none;overflow:hidden;animation:fade 2.6s ease forwards}
-@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
-.ov .big{display:flex;will-change:transform}
-.ov .big.rose{animation:roseFloat 1.8s ease both}
-.ov .big.bear{animation:bounceBig 1.4s ease both}
-.ov .big.gem{animation:spinGem 1.6s ease both}
-.ov .big.rocket{animation:fly 1.9s ease-in both}
-.ov .big.crown{animation:crownGlow 1.6s ease both;filter:drop-shadow(0 0 24px #f5c542)}
-@keyframes roseFloat{0%{transform:scale(0) rotate(-40deg)}50%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes bounceBig{0%{transform:scale(0)}40%{transform:scale(1.3)}60%{transform:scale(.9) translateY(-30px)}80%{transform:translateY(0)}100%{transform:scale(1)}}
-@keyframes spinGem{0%{transform:rotateY(0) scale(.2)}100%{transform:rotateY(720deg) scale(1)}}
-@keyframes fly{0%{transform:translateY(60vh) scale(.6)}100%{transform:translateY(-70vh) rotate(-10deg) scale(1.1)}}
-@keyframes crownGlow{0%{transform:scale(0) translateY(40px)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
-.conf{position:absolute;top:-10px;width:10px;height:14px;border-radius:2px;animation:fall 2.2s linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.mapsvg{width:100%;height:auto;display:block;border-radius:10px;cursor:crosshair}
-.nxcard{background:linear-gradient(135deg,#7c5cff,#2aa3ef 60%,#f0abfc);border-radius:16px;padding:18px;color:#fff;box-shadow:0 10px 30px #0006;animation:up .4s ease both;transition:filter .3s}
-.nxcard.frozen{filter:grayscale(.85)}
-.cnum{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px;margin-top:22px}
-.infos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.info{background:var(--side2);border-radius:12px;padding:10px;word-break:break-word}
-.infos a{color:var(--acc)}
-.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:8px;background:#3b2f0b;color:var(--gold);margin-left:6px;vertical-align:middle}
-@media(min-width:1100px){#app{grid-template-columns:380px 1fr}}
-@media(max-width:760px){
-  #app{grid-template-columns:1fr;height:calc(100dvh - 66px - env(safe-area-inset-bottom))}
-  #app:not(.open) #main{display:none}
-  #app.open #side{display:none}
-  .back{display:inline-block}
-  .tabsrow{display:none}
-  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--side);border-top:1px solid var(--line);z-index:30;justify-content:space-around;align-items:center}
-  #bnav button{background:none;color:var(--mut);padding:4px 0;font-size:10.5px;flex:1;max-width:84px;flex-direction:column;gap:3px;border-radius:0;font-weight:500}
-  #bnav button.on{color:var(--acc)}
-  #bnav button:hover{filter:none}
-  #bnav button:active{transform:none}
-  .infos{grid-template-columns:1fr}
-  .ov .big{transform:scale(1)}
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.card{background:#17212b;border-radius:14px;padding:14px;margin:10px}
+.logo{font-weight:900;letter-spacing:3px;font-size:30px;text-align:center;background:linear-gradient(90deg,#2aa3ef,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#17212b;border-bottom:1px solid #22303f;min-height:56px}
+.top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column}
+nav{display:flex;background:#17212b;border-top:1px solid #22303f;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:#7d8b99;border-radius:0;padding:12px 0;font-size:13px;font-weight:500}
+nav button.on{color:#2aa3ef}
+.item{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;border-bottom:1px solid #1e2c3a}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.rm{display:flex}.rm.out{justify-content:flex-end}
+.m{max-width:78%;padding:7px 11px;border-radius:14px;background:#182533}
+.m.out{background:#2b5278}
+.tm{font-size:11px;color:#7d8b99;text-align:right;margin-top:2px}
+.composer{display:flex;gap:6px;padding:10px;background:#17212b;border-top:1px solid #22303f}
+.composer textarea{resize:none;min-height:42px}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:10px;background:#17212b}
+.gifts button{background:#1e2c3a;display:flex;flex-direction:column;align-items:center;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.tile{background:#1e2c3a;border-radius:12px;padding:8px;text-align:center;font-size:12px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1e2c3a;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
+.auth{margin:auto;width:min(380px,92vw);padding:20px}
+.auth form{display:grid;gap:10px;margin-top:12px}
+.tag{font-size:11px;background:#3b2f0b;color:#f5c542;padding:2px 6px;border-radius:8px;margin-left:4px}
 </style>
 </head>
 <body>
-<div id="auth"></div>
-<div id="app" class="hidden">
-  <aside id="side">
-    <div class="sidehead" id="sh"></div>
-    <div class="tabsrow" id="tr"></div>
-    <div class="search"><input id="q" placeholder="Поиск по никнейму или имени" autocomplete="off"></div>
-    <div class="list" id="lst"></div>
-  </aside>
-  <section id="main"></section>
-</div>
-<nav id="bnav"></nav>
-<div id="conn" class="conn hidden"></div>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const ADMIN={nick:'evdo',key:'evdo_man51046'};
-const CUR='NEX', MIS='MIs', MIS_RATE=10, PREM_PRICE=500, SESSION_KEY='nexus_session';
-const GIFTS=[{id:'rose',n:'Роза',p:10},{id:'bear',n:'Мишка',p:50},{id:'gem',n:'Алмаз',p:200},{id:'rocket',n:'Ракета',p:500},{id:'crown',n:'Корона',p:1000}];
-const S={me:null,users:{},chats:{},msgs:{},active:null,tab:'chats',open:false,viewUser:null,giftOpen:false,search:'',loaded:false,authMode:'login',authErr:'',showCard:false,myCard:null,cardFor:null,draftLoc:null,items:{}};
-let DB=null;
-try{S.me=localStorage.getItem(SESSION_KEY)||null}catch(e){}
+// ---- настройки: только publishable-ключ, secret-ключ сюда не вставляется ----
+const SB_URL='https://cbzoqqqyohauazqjwwpq.supabase.co';
+const SB_KEY='sb_publishable_HZixB4Twn2CwPaT9YEGnMQ_z1sCUFJD';
+const ADMIN='evdo';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const A=document.getElementById('app');
 
-// ---- drawn icons only (no emoji anywhere in the interface) ----
-const ICONS={
-  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
-  wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M3 9h15"/>',
-  card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
-  pin:'<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
-  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>',
-  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-  shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
-  saved:'<path d="M6 3h12v18l-6-4-6 4z"/>',
-  photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 9"/>',
-  clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
-  gift:'<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v7h14v-7M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/>',
-  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
-  back:'<path d="M15 5l-7 7 7 7"/>',
-  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  snow:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/>',
-  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-  close:'<path d="M6 6l12 12M18 6L6 18"/>',
-  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9 15V9l6 6V9"/>',
-  token:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>',
-  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'
-};
-const icon=(n,s=22,cls='')=>`<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
-// full-colour drawn gifts
-const GIFT_ART={
+// ---- помощники ----
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const noEmoji=s=>String(s??'').replace(/[\p{Extended_Pictographic}‍️⃣]/gu,'');
+const tm=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+const WEEK=7*24*3600*1000;
+const ageOf=it=>Date.now()-new Date(it.created_at).getTime();
+const canSell=it=>it.kind==='gift'?ageOf(it)<WEEK:ageOf(it)>=WEEK;
+const canTransfer=it=>it.kind==='nft'&&ageOf(it)>=WEEK;
+const daysLeft=ms=>Math.max(1,Math.ceil(ms/864e5));
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 45%)`};
+const avatar=p=>`<div class="av" style="background:${hue(p&&p.nick?p.nick:'?')}">${esc(((p&&(p.name||p.nick))||'?').charAt(0)).toUpperCase()}</div>`;
+const EC={name:'ECDH',namedCurve:'P-256'};
+const TE=new TextEncoder(),TD=new TextDecoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+// ---- рисунки подарков и NFT (без смайликов) ----
+const ART={
   rose:'<circle cx="26" cy="22" r="9" fill="#e11d48"/><circle cx="38" cy="22" r="9" fill="#f43f5e"/><circle cx="32" cy="17" r="9" fill="#be123c"/><path d="M32 30v24" stroke="#15803d" stroke-width="3"/><path d="M32 44c-9-1-12-7-10-11 7 0 10 4 10 11z" fill="#22c55e"/><path d="M32 50c9-1 12-7 10-11-7 0-10 4-10 11z" fill="#16a34a"/>',
   bear:'<circle cx="16" cy="16" r="7" fill="#a16207"/><circle cx="48" cy="16" r="7" fill="#a16207"/><circle cx="32" cy="34" r="20" fill="#b45309"/><circle cx="24" cy="30" r="2.8" fill="#111"/><circle cx="40" cy="30" r="2.8" fill="#111"/><ellipse cx="32" cy="41" rx="8" ry="6" fill="#fde68a"/><circle cx="32" cy="38.5" r="2.8" fill="#111"/>',
   gem:'<path d="M16 24l16-14 16 14-16 28z" fill="#38bdf8"/><path d="M16 24h32M32 10l-8 14 8 28 8-28z" stroke="#0c4a6e" stroke-width="1.5" fill="none"/><path d="M24 24l8-14 8 14z" fill="#bae6fd" opacity=".6"/>',
   rocket:'<path d="M32 6c9 6 12 18 10 30H22C20 24 23 12 32 6z" fill="#e2e8f0"/><circle cx="32" cy="24" r="5" fill="#2aa3ef"/><path d="M22 30l-8 8v6l8-4zM42 30l8 8v6l-8-4z" fill="#f43f5e"/><path d="M26 36q6 14 12 0z" fill="#fb923c"/>',
-  crown:'<path d="M8 46L4 18l14 12 14-18 14 18 14-12-4 28z" fill="#f5c542"/><rect x="8" y="46" width="48" height="7" rx="2" fill="#d97706"/><circle cx="4" cy="18" r="3" fill="#f5c542"/><circle cx="32" cy="10" r="3" fill="#f5c542"/><circle cx="60" cy="18" r="3" fill="#f5c542"/><circle cx="22" cy="49.5" r="2" fill="#e11d48"/><circle cx="32" cy="49.5" r="2" fill="#2aa3ef"/><circle cx="42" cy="49.5" r="2" fill="#22c55e"/>'
-};
-const giftSVG=(id,s=64)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${GIFT_ART[id]||''}</svg>`;
-// NFT catalogue: simple NFTs cost NEX, premium NFTs cost MIs
-const NFT_SIMPLE=[{id:'nft_star',n:'Звезда',p:100,cur:'NEX'},{id:'nft_moon',n:'Луна',p:200,cur:'NEX'},{id:'nft_heart',n:'Сердце',p:150,cur:'NEX'},{id:'nft_leaf',n:'Лист',p:120,cur:'NEX'},{id:'nft_bolt',n:'Молния',p:180,cur:'NEX'}];
-const NFT_PREM=[{id:'nft_crown',n:'Золотая корона',p:50,cur:'MIs'},{id:'nft_planet',n:'Планета',p:120,cur:'MIs'},{id:'nft_diamond',n:'Алмаз',p:80,cur:'MIs'},{id:'nft_sun',n:'Солнце',p:90,cur:'MIs'},{id:'nft_comet',n:'Комета',p:150,cur:'MIs'}];
-const ALL_NFT=[...NFT_SIMPLE,...NFT_PREM];
-Object.assign(GIFT_ART,{
+  crown:'<path d="M8 46L4 18l14 12 14-18 14 18 14-12-4 28z" fill="#f5c542"/><rect x="8" y="46" width="48" height="7" rx="2" fill="#d97706"/><circle cx="4" cy="18" r="3" fill="#f5c542"/><circle cx="32" cy="10" r="3" fill="#f5c542"/><circle cx="60" cy="18" r="3" fill="#f5c542"/>',
   nft_star:'<path d="M32 4l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z" fill="#f5c542"/>',
   nft_moon:'<path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#cbd5e1"/>',
-  nft_crown:'<path d="M8 46L4 18l14 12 14-18 14 18 14-12-4 28z" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/><rect x="8" y="46" width="48" height="7" rx="2" fill="#b45309"/><circle cx="32" cy="32" r="4" fill="#7c3aed"/>',
-  nft_planet:'<circle cx="32" cy="32" r="16" fill="#38bdf8"/><ellipse cx="32" cy="32" rx="28" ry="8" fill="none" stroke="#f0abfc" stroke-width="3" transform="rotate(-20 32 32)"/>',
   nft_heart:'<path d="M32 54C12 40 6 30 6 20a12 12 0 0 1 26-4 12 12 0 0 1 26 4c0 10-6 20-26 34z" fill="#f43f5e"/>',
   nft_leaf:'<path d="M12 52C12 22 30 10 54 10c0 26-14 42-42 42z" fill="#22c55e"/><path d="M12 52L40 24" stroke="#14532d" stroke-width="2"/>',
   nft_bolt:'<path d="M36 4L14 36h16l-4 24 24-34H34z" fill="#facc15"/>',
+  nft_crown:'<path d="M8 46L4 18l14 12 14-18 14 18 14-12-4 28z" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/><rect x="8" y="46" width="48" height="7" rx="2" fill="#b45309"/><circle cx="32" cy="32" r="4" fill="#7c3aed"/>',
+  nft_planet:'<circle cx="32" cy="32" r="16" fill="#38bdf8"/><ellipse cx="32" cy="32" rx="28" ry="8" fill="none" stroke="#f0abfc" stroke-width="3" transform="rotate(-20 32 32)"/>',
   nft_diamond:'<path d="M16 24l16-14 16 14-16 28z" fill="#a78bfa"/><path d="M16 24h32" stroke="#4c1d95" stroke-width="1.5"/>',
   nft_sun:'<circle cx="32" cy="32" r="12" fill="#fb923c"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M13 51l6-6M45 19l6-6" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>',
   nft_comet:'<circle cx="44" cy="20" r="10" fill="#e0f2fe"/><path d="M36 28L8 56" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>'
-});
-// Emoji are not allowed: strip pictographs from any typed text
-const EMOJI_RE=/[\p{Extended_Pictographic}‍️⃣]/gu;
-const noEmoji=s=>String(s??'').replace(EMOJI_RE,'');
+};
+const giftSVG=(id,s=64)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${ART[id]||''}</svg>`;
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tm=ts=>new Date(ts).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const isAdmin=n=>n===ADMIN.nick;
-const cur=()=>S.users[S.me]||null;
-const savedId=()=>'saved-'+S.me;
-const dmId=n=>'dm-'+[S.me,n].sort().join('-');
-const safeImg=s=>(typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s))?s:'';
-const num=v=>Number.isFinite(+v)?+v:0;
-const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 45%)`};
-const hex=n=>{let s='';for(let i=0;i<n;i++)s+='0123456789abcdef'[Math.random()*16|0];return s};
-async function sha(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function av(nick,cls=''){const u=S.users[nick]||{};const img=safeImg(u.avatar);const letter=esc(noEmoji((u.name||nick||'?').charAt(0)||'?').toUpperCase());
-  return `<div class="av ${cls}" style="background:${img?'none':hue(nick||'?')}">${img?`<img src="${img}" alt="">`:letter}</div>`}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function setConn(t){const c=$('conn');c.textContent=t;c.classList.toggle('hidden',!t)}
-function authErr(m){S.authErr=m;const e=$('aerr');if(e)e.textContent=m}
-function isTyping(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')}
-function pageHead(t){return `<div class="head"><button class="icon back" data-a="back">${icon('back',22)}</button><div class="tt"><b>${t}</b></div></div>`}
+// ---- состояние ----
+const S={uid:null,me:null,tab:'chats',chat:null,chats:{},peers:{},msgs:[],plain:{},shared:{},keys:null,gifts:[],catalog:[],items:[],showGifts:false,viewUser:null,authMode:'login',authErr:''};
 
-// ---- database helpers ----
-async function put(path,data){if(!DB){toast('Нет подключения к серверу');return false}try{await DB.doc(path).set(data);return true}catch(e){toast('Не удалось сохранить');return false}}
-async function upd(path,patch){if(!DB){toast('Нет подключения к серверу');return false}try{await DB.doc(path).update(patch);return true}catch(e){toast('Не удалось сохранить');return false}}
-function makeUser(nick,name,h){return {nick,name:name||nick,pass:h,bio:'',avatar:'',banner:'',bal:0,mis:0,premium:isAdmin(nick),banned:false,created:Date.now(),addrs:{}}}
-
-// ---- encryption: per-device key pairs; only public keys are shared ----
-const TE=new TextEncoder(), TD=new TextDecoder();
-const KEYS={}, KCACHE={}, PLAIN={};
-const EC={name:'ECDH',namedCurve:'P-256'};
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function ensureKeys(nick){
-  const sk='nexus_key_'+nick;
-  let j=null; try{j=JSON.parse(localStorage.getItem(sk)||'null')}catch(e){}
+// ---- шифрование: у каждого устройства своя пара ключей, публичный ключ хранится в профиле ----
+async function ensureKeys(){
+  const k='nexus_key_'+S.uid;
+  let j=null; try{j=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
   if(!j){
     const kp=await crypto.subtle.generateKey(EC,true,['deriveKey','deriveBits']);
     j={priv:await crypto.subtle.exportKey('jwk',kp.privateKey),pub:await crypto.subtle.exportKey('jwk',kp.publicKey)};
-    try{localStorage.setItem(sk,JSON.stringify(j))}catch(e){}
+    localStorage.setItem(k,JSON.stringify(j));
   }
-  KEYS[nick]=await crypto.subtle.importKey('jwk',j.priv,EC,false,['deriveKey','deriveBits']);
-  const pub=JSON.stringify(j.pub);
-  if(!S.users[nick]||S.users[nick].pub!==pub) await upd('users/'+nick,{pub});
-}
-async function sharedKey(peer){
-  const pub=S.users[peer]&&S.users[peer].pub;
-  if(!pub) throw new Error('no peer key');
-  const id=[S.me,peer].sort().join('|')+pub.slice(-24);
-  if(!KCACHE[id]){
-    const pk=await crypto.subtle.importKey('jwk',JSON.parse(pub),EC,false,[]);
-    KCACHE[id]=await crypto.subtle.deriveKey({name:'ECDH',public:pk},KEYS[S.me],{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  S.keys=await crypto.subtle.importKey('jwk',j.priv,EC,false,['deriveKey','deriveBits']);
+  if(JSON.stringify(S.me.pub)!==JSON.stringify(j.pub)){
+    await sb.from('profiles').update({pub:j.pub}).eq('id',S.uid);
+    S.me.pub=j.pub;
   }
-  return KCACHE[id];
 }
-const plainOf=m=>m.enc?(PLAIN[m.id]||null):m;
-async function decryptList(list){
-  if(!KEYS[S.me]) return;
-  let changed=false;
-  for(const m of list){
-    if(!m.enc||m.id in PLAIN) continue;
-    const c=chatOf(m.chatId);
-    const peer=c&&c.type==='dm'?c.peer:S.me;
-    try{
-      const k=await sharedKey(peer);
-      PLAIN[m.id]=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(m.iv)},k,unb64(m.enc))));
-    }catch(e){ if(S.users[peer]&&S.users[peer].pub) PLAIN[m.id]=null; }
-    changed=true;
-  }
-  if(changed) renderList();
+async function sharedWith(id){
+  if(S.shared[id]) return S.shared[id];
+  const p=S.peers[id]; if(!p||!p.pub) return null;
+  const pk=await crypto.subtle.importKey('jwk',p.pub,EC,false,[]);
+  S.shared[id]=await crypto.subtle.deriveKey({name:'ECDH',public:pk},S.keys,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return S.shared[id];
 }
-async function decryptAll(){ for(const k in S.msgs) await decryptList(S.msgs[k]); }
+const peerId=c=>c.members.find(x=>x!==S.uid);
+const peerOf=c=>S.peers[peerId(c)]||null;
+async function open(m){
+  const c=S.chats[m.chat_id]; if(!c) return {text:'[нет чата]'};
+  const k=await sharedWith(peerId(c)); if(!k) return {text:'[нет ключа собеседника]'};
+  try{return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(m.iv)},k,unb64(m.enc))))}
+  catch(e){return {text:'[не расшифровано]'}}
+}
+async function seal(c,data){
+  const k=await sharedWith(peerId(c)); if(!k) throw new Error('У собеседника ещё нет ключа шифрования');
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,TE.encode(JSON.stringify(data)));
+  return {enc:b64(ct),iv:b64(iv)};
+}
 
-// ---- auth ----
-function renderAuth(){
+// ---- загрузка данных ----
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){toast(error.message);return null}return data??true}
+async function refreshMe(){const {data}=await sb.from('profiles').select('*').eq('id',S.uid).single();if(data)S.me=data}
+async function loadChats(){
+  const {data,error}=await sb.from('chats').select('*');
+  if(error){toast(error.message);return}
+  S.chats={};(data||[]).forEach(c=>S.chats[c.id]=c);
+  const ids=[...new Set(Object.values(S.chats).map(peerId))].filter(x=>x&&!S.peers[x]);
+  if(ids.length){const {data:ps}=await sb.from('profiles').select('id,nick,name,bio,pub,premium').in('id',ids);(ps||[]).forEach(p=>S.peers[p.id]=p)}
+}
+async function loadItems(){const {data}=await sb.from('items').select('*');S.items=data||[]}
+async function loadMeta(){
+  const [g,c]=await Promise.all([sb.from('gifts').select('*').order('price'),sb.from('nft_catalog').select('*').order('price')]);
+  S.gifts=g.data||[];S.catalog=c.data||[];
+}
+async function loadMsgs(){
+  const {data}=await sb.from('messages').select('*').eq('chat_id',S.chat).order('created_at');
+  S.msgs=data||[];
+  for(const m of S.msgs) if(!(m.id in S.plain)) S.plain[m.id]=await open(m);
+}
+
+// ---- вход и регистрация ----
+async function enter(uid){
+  if(S.uid===uid&&S.me) return;
+  S.uid=uid;
+  const {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();
+  if(error||!data){toast('Профиль не найден');return}
+  S.me=data;
+  await ensureKeys();
+  await Promise.all([loadChats(),loadItems(),loadMeta()]);
+  subscribe();
+  render();
+}
+async function doAuth(f){
+  const nick=f.nick.value.trim().toLowerCase(), pass=f.pass.value;
+  S.authErr='';
+  if(!/^[a-z0-9_]{3,20}$/.test(nick)){S.authErr='Ник: 3–20 символов a-z, 0-9, _';return render()}
+  if(S.authMode==='reg'){
+    if(pass.length<6){S.authErr='Пароль короче 6 символов';return render()}
+    if(pass!==f.pass2.value){S.authErr='Пароли не совпадают';return render()}
+    const {data,error}=await sb.auth.signUp({email:nick+'@nexus.local',password:pass,options:{data:{nick,name:nick}}});
+    if(error){S.authErr=error.message;return render()}
+    if(!data.session){S.authErr='Аккаунт создан, но нужен вход. Отключите подтверждение почты в Supabase';return render()}
+  }else{
+    const {error}=await sb.auth.signInWithPassword({email:nick+'@nexus.local',password:pass});
+    if(error){S.authErr='Неверный ник или пароль';return render()}
+  }
+}
+function authHTML(){
   const reg=S.authMode==='reg';
-  $('auth').innerHTML=`<div class="card">
-    <div style="text-align:center"><div class="logo" style="font-size:34px">NEXUS</div><div class="muted" style="margin-top:4px">Общение, подарки, ${CUR} и ${MIS}</div></div>
-    <div class="row" style="justify-content:center;margin:14px 0 4px">
-      <button class="${reg?'ghost':''}" data-a="authmode" data-m="login">Вход</button>
-      <button class="${reg?'':'ghost'}" data-a="authmode" data-m="reg">Регистрация</button></div>
-    <form data-form="auth" class="auth-f">
-      <input name="nick" placeholder="Никнейм (a-z, 0-9, _)" autocomplete="username" required>
-      ${reg?'<input name="name" placeholder="Имя (как вас будут видеть)" maxlength="40">':''}
-      <input name="pass" type="password" placeholder="Пароль" autocomplete="${reg?'new-password':'current-password'}" required>
-      ${reg?'<input name="pass2" type="password" placeholder="Повторите пароль" required>':''}
-      <button>${reg?'Создать аккаунт':'Войти'}</button>
-    </form>
-    <div class="err" id="aerr">${esc(S.authErr)}</div></div>`;
+  return `<div class="auth"><div class="logo">NEXUS</div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="${reg?'ghost':''}" data-a="mode" data-m="login">Вход</button><button class="${reg?'':'ghost'}" data-a="mode" data-m="reg">Регистрация</button></div>
+  <form data-f="auth"><input name="nick" placeholder="Никнейм (a-z, 0-9, _)" autocomplete="username" required>
+  <input name="pass" type="password" placeholder="Пароль" autocomplete="${reg?'new-password':'current-password'}" required>
+  ${reg?'<input name="pass2" type="password" placeholder="Повторите пароль" required>':''}
+  <button>${reg?'Создать аккаунт':'Войти'}</button></form>
+  <div class="err">${esc(S.authErr)}</div></div>`;
 }
-async function login(v){
-  const nick=(v.nick||'').trim().toLowerCase();
-  if(!DB) return authErr('Нет подключения к серверу');
-  if(!S.loaded) return authErr('Загрузка данных, подождите секунду');
-  const h=await sha(v.pass||'');
-  let u=S.users[nick];
-  if(!u&&nick===ADMIN.nick&&v.pass===ADMIN.key){
-    if(!await put('users/'+nick,makeUser(nick,nick,h))) return;
-    u=makeUser(nick,nick,h);
-  }
-  if(!u||u.pass!==h) return authErr('Неверный никнейм или пароль');
-  if(u.banned) return authErr('Аккаунт заблокирован');
-  enter(nick);
-}
-async function register(v){
-  const nick=(v.nick||'').trim().toLowerCase();
-  if(!DB) return authErr('Нет подключения к серверу');
-  if(!S.loaded) return authErr('Загрузка данных, подождите секунду');
-  if(!/^[a-z0-9_]{3,20}$/.test(nick)) return authErr('Никнейм: 3–20 символов a-z, 0-9, _');
-  if(S.users[nick]) return authErr('Такой никнейм уже занят');
-  if((v.pass||'').length<6) return authErr('Пароль короче 6 символов');
-  if(v.pass!==v.pass2) return authErr('Пароли не совпадают');
-  const h=await sha(v.pass);
-  const name=noEmoji((v.name||'').trim()).slice(0,40)||nick;
-  if(await put('users/'+nick,{...makeUser(nick,name,h),addrs:{}})){toast('Добро пожаловать в NEXUS!');enter(nick)}
-}
-function enter(nick){S.me=nick;ensureKeys(nick).catch(()=>{});try{localStorage.setItem(SESSION_KEY,nick)}catch(e){};S.open=false;S.tab='chats';S.active=null;S.myCard=null;S.cardFor=null;renderAll()}
-function logout(){S.me=null;try{localStorage.removeItem(SESSION_KEY)}catch(e){};S.active=null;S.open=false;renderAll()}
 
-// ---- chats ----
-function chatOf(id){
-  if(!id) return null;
-  if(id==='official') return {id,type:'official',title:'NEXUS Official'};
-  if(id===savedId()) return {id,type:'saved',title:'Избранное'};
-  if(id.startsWith('dm-')){
-    const parts=id.slice(3).split('-');
-    if(!parts.includes(S.me)) return null;
-    const peer=parts.find(x=>x!==S.me)||S.me;
-    return {id,type:'dm',peer,members:parts,title:(S.users[peer]&&S.users[peer].name)||peer};
-  }
-  return null;
+// ---- живые обновления ----
+let subbed=false;
+function subscribe(){
+  if(subbed) return; subbed=true;
+  sb.channel('nexus')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{
+      const m=p.new; if(S.msgs.some(x=>x.id===m.id)) return;
+      if(!S.chats[m.chat_id]) await loadChats();
+      if(m.chat_id===S.chat){S.msgs.push(m);S.plain[m.id]=await open(m);paintMsgs()}
+      if(S.tab!=='chat') render();
+    })
+    .on('postgres_changes',{event:'*',schema:'public',table:'items'},async()=>{await loadItems();if(S.tab!=='chat')render()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'chats'},async()=>{await loadChats();if(S.tab==='chats')render()})
+    .subscribe();
 }
-function chatList(){
-  const fixed=[chatOf('official'),chatOf(savedId())];
-  const lastTs=c=>{const l=(S.msgs[c.id]||[]).at(-1);return l?l.ts:0};
-  const dms=Object.values(S.chats).filter(c=>c.type==='dm'&&c.members&&c.members.includes(S.me)).map(c=>chatOf(c.id)).filter(Boolean).sort((a,b)=>lastTs(b)-lastTs(a));
-  return [...fixed,...dms];
-}
-function preview(m){const p=plainOf(m);if(!p)return 'Зашифровано';return p.gift?'Подарок':p.loc?'Геопозиция':p.img?'Фото':noEmoji(p.text||'')}
-function renderList(){
-  if(!S.me) return;
-  let html='';
-  const q=S.search;
-  if(q){
-    const found=Object.values(S.users).filter(u=>u.nick!==S.me&&(u.nick.includes(q)||(u.name||'').toLowerCase().includes(q))).slice(0,20);
-    html+=found.length?found.map(u=>`<div class="item" data-a="dm" data-n="${esc(u.nick)}">${av(u.nick)}<div class="tx"><div class="nm">${esc(u.name||u.nick)}${u.premium?` <span class="prem">${icon('star',14)}</span>`:''}${u.test?'<span class="tag">тест</span>':''}</div><div class="pv">@${esc(u.nick)}</div></div></div>`).join(''):'<div class="empty">Никого не найдено</div>';
-    html+='<div class="muted" style="padding:8px 12px">Чаты</div>';
-  }
-  html+=chatList().map(c=>{
-    const last=(S.msgs[c.id]||[]).at(-1);
-    const ic=c.type==='official'?'<div class="av" style="background:linear-gradient(135deg,var(--acc),var(--acc2))">N</div>':c.type==='saved'?`<div class="av" style="background:#3b4d61">${icon('saved',20)}</div>`:av(c.peer);
-    return `<div class="item ${S.tab==='chats'&&S.active===c.id?'on':''}" data-a="chat" data-c="${esc(c.id)}">${ic}<div class="tx"><div class="nm">${esc(c.title)}</div><div class="pv">${esc(last?preview(last):'Нет сообщений')}</div></div>${last?`<div class="ts">${tm(last.ts)}</div>`:''}</div>`;
-  }).join('');
-  $('lst').innerHTML=html;
-}
-async function renderMsgs(){
-  await decryptList(S.msgs[S.active]||[]);
-  const el=$('msgs'); if(!el) return;
-  const c=chatOf(S.active); if(!c) return;
-  const near=el.scrollHeight-el.scrollTop-el.clientHeight<150;
-  const list=S.msgs[S.active]||[];
-  el.innerHTML=list.length?list.map(m=>msgHTML(m,c)).join(''):'<div class="empty">Сообщений пока нет. Напишите первым!</div>';
-  if(near) el.scrollTop=el.scrollHeight;
-}
-function msgHTML(m0,c){
-  const m=Object.assign({},m0,plainOf(m0)||{text:'Не удалось расшифровать'});
-  const mine=m.from===S.me;
-  const name=(S.users[m.from]&&S.users[m.from].name)||m.from;
-  const who=(!mine&&c.type!=='dm')?`<div class="who">${esc(noEmoji(name))}</div>`:'';
+function paintMsgs(){const el=$('msgs');if(el){el.innerHTML=msgsHTML();el.scrollTop=el.scrollHeight}}
+
+// ---- экраны ----
+function render(){
+  if(!S.uid||!S.me){A.innerHTML=authHTML();return}
+  const admin=S.me.nick===ADMIN;
+  const tabs=[['chats','Чаты'],['market','Маркет'],['wallet','Кошелёк'],['profile','Профиль']];
+  if(admin) tabs.push(['admin','Админ']);
   let body;
-  if(m.gift){const g=GIFTS.find(x=>x.id===m.gift)||{n:'Подарок'};body=`<div class="gbig">${giftSVG(g.id,72)}</div><div class="gname">${g.n}</div>`}
-  else if(m.loc){body=locHTML(m.loc)}
-  else{const img=safeImg(m.img);body=(img?`<img class="pimg" src="${img}" alt="">`:'')+(m.text?`<div>${esc(noEmoji(m.text))}</div>`:'')}
-  const del=mine?` <a data-a="del" data-id="${esc(m.id)}">удалить</a>`:'';
-  return `<div class="rm ${mine?'out':''}"><div class="m ${mine?'out':''}">${who}${body}<div class="tm">${tm(m.ts)}${del}</div></div></div>`;
+  switch(S.tab){
+    case 'chat': body=chatHTML(); break;
+    case 'market': body=marketHTML(); break;
+    case 'wallet': body=walletHTML(); break;
+    case 'profile': body=profileHTML(S.viewUser||S.uid); break;
+    case 'admin': body=admin?adminHTML():chatsHTML(); break;
+    default: body=chatsHTML();
+  }
+  A.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;min-height:0">${body}</div>
+  <nav>${tabs.map(([t,l])=>`<button class="${(S.tab===t||(S.tab==='chat'&&t==='chats'))?'on':''}" data-a="tab" data-t="${t}">${l}</button>`).join('')}</nav>`;
+  const el=$('msgs'); if(el) el.scrollTop=el.scrollHeight;
 }
-function giftsHTML(){
-  const me=cur()||{};
-  return `<div class="gifts">${GIFTS.map(g=>{const p=me.premium?Math.round(g.p*.8):g.p;return `<button data-a="gift" data-g="${g.id}">${giftSVG(g.id,40)}${g.n}<span class="muted">${p} ${CUR}</span></button>`}).join('')}</div>`;
+function chatsHTML(){
+  const list=Object.values(S.chats).map(c=>({c,p:peerOf(c)})).filter(x=>x.p)
+    .map(({c,p})=>`<div class="item" data-a="openchat" data-c="${esc(c.id)}">${avatar(p)}<div><b>${esc(p.name||p.nick)}</b><div class="muted">@${esc(p.nick)}</div></div></div>`).join('');
+  return `<div class="top"><b>NEXUS</b><span class="muted">${S.me.bal} NEX · ${S.me.mis} MIs</span></div>
+  <main><div class="card"><input id="q" placeholder="Найти человека по нику" autocomplete="off"></div>
+  <div id="results"></div>
+  <div class="muted" style="padding:8px 12px">Чаты</div>
+  ${list||'<p class="muted" style="padding:12px">Чатов пока нет. Найдите человека по нику.</p>'}</main>`;
 }
-async function ensureChat(c){if(c.type==='dm'&&!S.chats[c.id]) await put('chats/'+c.id,{id:c.id,type:'dm',members:c.members,ts:Date.now()})}
-async function post(c,data){
-  const id=uid(), ts=Date.now();
-  if(c.type==='official'){ await ensureChat(c); return put('messages/'+id,{id,chatId:c.id,from:S.me,ts,...data}); }
-  const peer=c.type==='saved'?S.me:c.peer;
-  if(!KEYS[S.me]) return toast('Ключи загружаются, попробуйте через секунду');
-  if(!(S.users[peer]&&S.users[peer].pub)) return toast('У собеседника ещё не создан ключ шифрования');
-  await ensureChat(c);
-  PLAIN[id]=data;
+function msgsHTML(){
+  if(!S.msgs.length) return '<p class="muted" style="text-align:center;padding:20px">Сообщений пока нет</p>';
+  return S.msgs.map(m=>{
+    const d=S.plain[m.id]||{}, mine=m.sender===S.uid;
+    const body=d.gift?`<div style="text-align:center">${giftSVG(d.gift,64)}<div class="muted">${esc((S.gifts.find(g=>g.gid===d.gift)||{}).name||'Подарок')}</div></div>`
+      :`<div>${esc(noEmoji(d.text||''))}</div>`;
+    return `<div class="rm ${mine?'out':''}"><div class="m ${mine?'out':''}">${body}<div class="tm">${tm(m.created_at)}</div></div></div>`;
+  }).join('');
+}
+function giftsPanel(){
+  return `<div class="gifts">${S.gifts.map(g=>`<button data-a="gift" data-g="${esc(g.gid)}">${giftSVG(g.gid,40)}${esc(g.name)}<span class="muted">${g.price} NEX</span></button>`).join('')}</div>`;
+}
+function chatHTML(){
+  const c=S.chats[S.chat], p=c?peerOf(c):null;
+  return `<div class="top"><button class="ghost" data-a="back">Назад</button><b>${esc((p&&(p.name||p.nick))||'Чат')}</b><button class="ghost" data-a="gifts">Подарок</button></div>
+  <div class="msgs" id="msgs">${msgsHTML()}</div>
+  ${S.showGifts?giftsPanel():''}
+  <form class="composer" data-f="send"><textarea name="text" rows="1" placeholder="Сообщение (без смайликов)" required></textarea><button>Отправить</button></form>`;
+}
+function marketHTML(){
+  const mine=S.items.filter(i=>i.owner===S.uid);
+  const sale=S.items.filter(i=>i.listed&&i.owner!==S.uid&&canSell(i));
+  const shop=arr=>arr.map(n=>`<div class="row" style="justify-content:space-between;padding:8px 0"><div class="row">${giftSVG(n.gid,44)}<div><b>${esc(n.name)}</b><div class="muted">${n.price} ${n.cur}</div></div></div><button data-a="buynft" data-id="${esc(n.gid)}">Купить</button></div>`).join('');
+  const mineHTML=mine.map(it=>{
+    const st=it.kind==='gift'?(canSell(it)?`Можно продать ещё ${daysLeft(WEEK-ageOf(it))} дн.`:'Срок продажи истёк'):(canTransfer(it)?'Можно продать и передать':`Через ${daysLeft(WEEK-ageOf(it))} дн.`);
+    const act=it.listed?`<button class="ghost" data-a="unlist" data-id="${esc(it.id)}">Снять с продажи (${it.price} ${it.cur})</button>`
+      :(canSell(it)?`<form data-f="list" data-id="${esc(it.id)}" class="row" style="margin-top:6px"><input name="price" type="number" min="1" placeholder="Цена, ${it.cur}" style="width:150px"><button>Продать</button></form>`:'');
+    const tr=(canTransfer(it)&&!it.listed)?`<form data-f="transfer" data-id="${esc(it.id)}" class="row" style="margin-top:6px"><input name="to" placeholder="Ник получателя" style="width:180px"><button class="ghost">Передать</button></form>`:'';
+    return `<div style="padding:10px 0;border-bottom:1px solid #22303f"><div class="row">${giftSVG(it.gid,44)}<div style="flex:1"><b>${esc(it.name)}</b><span class="tag">${it.kind==='gift'?'подарок':'NFT'}</span><div class="muted">${st}</div></div></div>${act}${tr}</div>`;
+  }).join('')||'<p class="muted">Пока пусто</p>';
+  const saleHTML=sale.map(it=>`<div class="row" style="justify-content:space-between;padding:8px 0"><div class="row">${giftSVG(it.gid,44)}<div><b>${esc(it.name)}</b><div class="muted">${it.price} ${it.cur}</div></div></div><button data-a="buyitem" data-id="${esc(it.id)}">Купить</button></div>`).join('')||'<p class="muted">Ничего не продаётся</p>';
+  return `<div class="top"><b>Маркет</b></div><main>
+  <div class="card"><b>Магазин NFT</b>
+    <input id="nftFor" placeholder="Ник друга, чтобы подарить (пусто = себе)" autocomplete="off" style="margin:8px 0">
+    <p class="muted" style="margin-bottom:6px">Простые NFT покупаются за NEX, премиум за MIs. Продавать и передавать NFT можно через 7 дней после покупки.</p>
+    ${shop(S.catalog.filter(c=>c.cur==='NEX'))}
+    <div class="muted" style="margin-top:8px">Премиум, за MIs</div>
+    ${shop(S.catalog.filter(c=>c.cur==='MIs'))}
+  </div>
+  <div class="card"><b>Мои подарки и NFT</b><p class="muted" style="margin:6px 0">Подарок можно продать только в первые 7 дней. NFT можно продать и передать через 7 дней после покупки.</p>${mineHTML}</div>
+  <div class="card"><b>Продаётся у других</b>${saleHTML}</div>
+  </main>`;
+}
+function walletHTML(){
+  return `<div class="top"><b>Кошелёк</b></div><main>
+  <div class="card"><div class="muted">NEX</div><div style="font-size:30px;font-weight:800;color:#f5c542">${S.me.bal}</div>
+    <div class="muted" style="margin-top:8px">MIs (внутренний токен, 1 NEX = 10 MIs)</div><div style="font-size:22px;font-weight:800;color:#7dd3fc">${S.me.mis}</div></div>
+  <div class="card"><b>Обмен NEX → MIs</b><form data-f="exchange" class="row" style="margin-top:8px"><input name="amt" type="number" min="1" placeholder="Сколько NEX" style="width:200px"><button>Обменять</button></form></div>
+  <div class="card"><b>Перевод</b><form data-f="transfer_money" style="display:grid;gap:8px;margin-top:8px">
+    <input name="to" placeholder="Ник получателя" autocomplete="off">
+    <select name="cur"><option value="NEX">NEX</option><option value="MIs">MIs</option></select>
+    <input name="amt" type="number" min="1" placeholder="Сумма"><button>Отправить</button></form></div>
+  </main>`;
+}
+function profileHTML(uid){
+  const own=uid===S.uid;
+  const p=own?S.me:S.peers[uid];
+  if(!p) return `<div class="top"><button class="ghost" data-a="back">Назад</button><b>Профиль</b></div><main><p class="muted" style="padding:20px">Загрузка…</p></main>`;
+  const its=S.items.filter(i=>i.owner===uid);
+  const showcase=its.length?`<div class="grid">${its.map(i=>`<div class="tile">${giftSVG(i.gid,48)}<div>${esc(i.name)}</div><div class="muted">${i.kind==='gift'?'подарок':'NFT'}</div></div>`).join('')}</div>`:'<p class="muted" style="margin-top:8px">Подарков и NFT пока нет</p>';
+  const actions=own
+    ?`<form data-f="profile" style="display:grid;gap:8px;margin-top:12px"><input name="dname" value="${esc(p.name||'')}" placeholder="Имя"><textarea name="bio" rows="2" placeholder="О себе">${esc(p.bio||'')}</textarea><button>Сохранить</button></form>
+      <div class="row" style="margin-top:12px"><button class="ghost" data-a="logout">Выйти</button></div>`
+    :`<div class="row" style="margin-top:12px"><button data-a="opendm" data-id="${esc(uid)}">Написать</button></div>`;
+  return `<div class="top"><button class="ghost" data-a="back">Назад</button><b>${esc(p.name||p.nick)}</b></div><main>
+  <div class="card">${avatar(p)}<h2 style="margin-top:8px">${esc(p.name||p.nick)}${p.premium?'<span class="tag">Premium</span>':''}</h2>
+  <div class="muted">@${esc(p.nick)}</div>${p.bio?`<p style="margin-top:8px">${esc(p.bio)}</p>`:''}
+  ${actions}
+  <div class="muted" style="margin-top:14px">Подарки и NFT</div>${showcase}</div></main>`;
+}
+function adminHTML(){
+  return `<div class="top"><b>Админ</b></div><main><div class="card"><b>Выдать валюту</b>
+  <form data-f="grant" style="display:grid;gap:8px;margin-top:8px"><input name="nick" placeholder="Ник"><select name="cur"><option value="NEX">NEX</option><option value="MIs">MIs</option></select><input name="amt" type="number" min="1" placeholder="Сумма"><button>Выдать</button></form></div></main>`;
+}
+
+// ---- действия ----
+async function openDM(pid){
+  if(!S.peers[pid]){const {data}=await sb.from('profiles').select('id,nick,name,bio,pub,premium').eq('id',pid).single();if(data)S.peers[pid]=data}
+  const id='dm_'+[S.uid,pid].sort().join('_');
+  if(!S.chats[id]){
+    const {error}=await sb.from('chats').insert({id,type:'dm',members:[S.uid,pid]});
+    if(error&&!/duplicate|already/i.test(error.message)){toast(error.message);return}
+    await loadChats();
+  }
+  S.chat=id; S.tab='chat'; S.showGifts=false;
+  await loadMsgs(); render();
+}
+async function sendData(data){
+  const c=S.chats[S.chat]; if(!c) return;
   try{
-    const k=await sharedKey(peer);
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,TE.encode(JSON.stringify(data)));
-    return put('messages/'+id,{id,chatId:c.id,from:S.me,ts,enc:b64(ct),iv:b64(iv)});
-  }catch(e){ delete PLAIN[id]; toast('Ошибка шифрования'); }
-}
-async function sendText(){
-  const ta=$('txt'); const text=noEmoji(ta&&ta.value||'').trim(); const c=chatOf(S.active);
-  if(!text||!c) return;
-  if(c.type==='official'&&!isAdmin(S.me)) return toast('Писать в канал могут только админы');
-  ta.value='';
-  await post(c,{text});
-}
-async function sendPhoto(file){
-  const c=chatOf(S.active); if(!c) return;
-  if(c.type==='official'&&!isAdmin(S.me)) return toast('Писать в канал могут только админы');
-  toast('Отправляю фото…');
-  await post(c,{img:await toImg(file,800,800,'fit',0.7)});
+    const sealed=await seal(c,data);
+    const {data:row,error}=await sb.from('messages').insert({chat_id:S.chat,sender:S.uid,enc:sealed.enc,iv:sealed.iv}).select().single();
+    if(error) return toast(error.message);
+    if(row&&!S.msgs.some(x=>x.id===row.id)){S.msgs.push(row);S.plain[row.id]=data}
+    paintMsgs();
+  }catch(e){toast(e.message)}
 }
 async function sendGift(gid){
-  const c=chatOf(S.active), me=cur();
-  if(!c||c.type!=='dm'||!me) return toast('Подарки отправляются в личных чатах');
-  const g=GIFTS.find(x=>x.id===gid);
-  const price=me.premium?Math.round(g.p*.8):g.p;
-  if((me.bal||0)<price) return toast('Недостаточно NEX');
-  const peer=S.users[c.peer];
-  if(!peer) return toast('Пользователь не найден');
-  S.giftOpen=false; const gs=$('gslot'); if(gs) gs.innerHTML='';
-  const iid=uid();
-  if(!await upd('users/'+S.me,{bal:me.bal-price})) return;
-  if(!await put('items/'+iid,{id:iid,kind:'gift',gid,name:g.n,owner:c.peer,creator:S.me,ts:Date.now(),listed:false,price:0,cur:CUR})){ await upd('users/'+S.me,{bal:me.bal}); return; }
-  await upd('users/'+c.peer,{bal:(peer.bal||0)+price});
-  await post(c,{gift:gid,item:iid});
-  celebrate(giftSVG(g.id,160),g.id);
+  const c=S.chats[S.chat]; if(!c) return;
+  S.showGifts=false;
+  const id=await rpc('send_gift',{p_gid:gid,p_to:peerId(c)}); if(!id) return;
+  await sendData({gift:gid});
+  await refreshMe(); await loadItems();
+  toast('Подарок отправлен'); render();
 }
-async function delMsg(id){try{await DB.doc('messages/'+id).delete()}catch(e){toast('Не удалось удалить')}}
+async function buyNft(gid){
+  const nick=(($('nftFor')||{}).value||'').trim().toLowerCase();
+  let to=null;
+  if(nick){const {data}=await sb.from('profiles').select('id').eq('nick',nick).maybeSingle(); if(!data) return toast('Получатель не найден'); to=data.id}
+  if(!await rpc('buy_nft',{p_gid:gid,p_to:to})) return;
+  await refreshMe(); await loadItems(); toast(to?'NFT подарен':'Куплено'); render();
+}
+async function search(q){
+  q=q.trim().toLowerCase(); const el=$('results'); if(!el) return;
+  if(!q){el.innerHTML='';return}
+  const {data}=await sb.from('profiles').select('id,nick,name,bio,pub,premium').ilike('nick','%'+q+'%').neq('id',S.uid).limit(15);
+  (data||[]).forEach(p=>S.peers[p.id]=p);
+  el.innerHTML=(data||[]).map(p=>`<div class="item" data-a="opendm" data-id="${esc(p.id)}">${avatar(p)}<div><b>${esc(p.name||p.nick)}</b><div class="muted">@${esc(p.nick)}</div></div></div>`).join('')||'<p class="muted" style="padding:12px">Никого не найдено</p>';
+}
+async function idOf(nick){const {data}=await sb.from('profiles').select('id').eq('nick',nick.trim().toLowerCase()).maybeSingle();return data?data.id:null}
 
-// ---- navigation ----
-function openChat(id){S.active=id;S.tab='chats';S.open=true;S.giftOpen=false;S.viewUser=null;renderAll()}
-function openDM(n,withGift){
-  if(!n||n===S.me) return;
-  const id=dmId(n);
-  if(!S.chats[id]) put('chats/'+id,{id,type:'dm',members:[S.me,n].sort(),ts:Date.now()});
-  S.search=''; const q=$('q'); if(q) q.value='';
-  S.active=id; S.tab='chats'; S.open=true; S.giftOpen=!!withGift; S.viewUser=null;
-  renderAll();
-}
-function openUser(n){S.tab='user';S.viewUser=n;S.open=true;renderAll()}
-
-// ---- money ----
-async function sendTransfer(v){
-  const to=(v.to||'').trim().toLowerCase(), amt=Math.floor(+v.amt), me=cur();
-  const key=v.cur===MIS?'mis':'bal', label=v.cur===MIS?MIS:CUR;
-  if(!me) return;
-  if(me.cardFrozen) return toast('Карта заморожена');
-  if(!S.users[to]||to===S.me) return toast('Получатель не найден');
-  if(!(amt>0)||amt>(me[key]||0)) return toast('Некорректная сумма');
-  if(!await upd('users/'+S.me,{[key]:me[key]-amt})) return;
-  await upd('users/'+to,{[key]:(S.users[to][key]||0)+amt});
-  toast(`Отправлено ${amt} ${label} @${to}`);
-}
-async function exchangeMis(v){
-  const me=cur(), amt=Math.floor(+v.amt);
-  if(!me) return;
-  if(!(amt>0)||amt>(me.bal||0)) return toast(`Нужно от 1 до ${me.bal||0} ${CUR}`);
-  const got=amt*MIS_RATE;
-  if(await upd('users/'+S.me,{bal:me.bal-amt,mis:(me.mis||0)+got})) toast(`Обменяно: ${amt} ${CUR} → ${got} ${MIS}`);
-}
-async function buyPrem(){
-  const me=cur(); if(!me||me.premium) return;
-  if(me.bal<PREM_PRICE) return toast(`Нужно ${PREM_PRICE} ${CUR}`);
-  if(await upd('users/'+S.me,{bal:me.bal-PREM_PRICE,premium:true})) celebrate(icon('star',160,'prem-big'),'crown');
-}
-async function saveProfile(v){
-  const name=noEmoji((v.name||'').trim()).slice(0,40)||S.me;
-  const bio=noEmoji(v.bio||'').slice(0,160);
-  const site=(v.site||'').trim();
-  if(site&&!/^https:\/\/[^\s"'<>]+$/.test(site)) return toast('Ссылка должна начинаться с https://');
-  if(await upd('users/'+S.me,{name,bio,city:noEmoji((v.city||'').trim()).slice(0,40),status:noEmoji((v.status||'').trim()).slice(0,60),site})) toast('Профиль сохранён');
-}
-async function toImg(file,W,H,mode,q){
-  return new Promise((res,rej)=>{
-    const fr=new FileReader();
-    fr.onerror=rej;
-    fr.onload=()=>{const im=new Image();
-      im.onerror=()=>rej(new Error('bad image'));
-      im.onload=()=>{
-        let cw=W,ch=H,dw,dh,dx=0,dy=0;
-        if(mode==='fit'){const k=Math.min(1,W/im.width,H/im.height);cw=Math.round(im.width*k);ch=Math.round(im.height*k);dw=cw;dh=ch}
-        else{const k=Math.max(W/im.width,H/im.height);dw=im.width*k;dh=im.height*k;dx=(W-dw)/2;dy=(H-dh)/2}
-        const c=document.createElement('canvas');c.width=cw;c.height=ch;
-        const x=c.getContext('2d');
-        x.drawImage(im,mode==='fit'?0:dx,mode==='fit'?0:dy,dw,dh);
-        let out=c.toDataURL('image/jpeg',q);
-        if(out.length>350000) out=c.toDataURL('image/jpeg',q*.6);
-        res(out);
-      };
-      im.src=fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
-}
-
-// ---- gifts and NFT: items with an owner ----
-const WEEK=7*24*3600*1000;
-const ageOf=it=>Date.now()-(it.ts||0);
-const daysLeft=ms=>Math.max(1,Math.ceil(ms/86400000));
-// gift: can be sold only in the first 7 days after it was received
-// NFT: can be sold and transferred only 7 days after it was bought
-const canSell=it=>it.kind==='gift'?ageOf(it)<WEEK:ageOf(it)>=WEEK;
-const canTransfer=it=>it.kind==='nft'&&ageOf(it)>=WEEK;
-function itemStatus(it){
-  if(it.kind==='gift') return canSell(it)?`Можно продать ещё ${daysLeft(WEEK-ageOf(it))} дн.`:'Срок продажи подарка истёк (7 дней)';
-  return canTransfer(it)?'Можно продать и передать':`Продажа и передача через ${daysLeft(WEEK-ageOf(it))} дн.`;
-}
-async function buyNft(id,forNick){
-  const n=ALL_NFT.find(x=>x.id===id), me=cur();
-  if(!n||!me) return;
-  const key=n.cur===MIS?'mis':'bal';
-  if((me[key]||0)<n.p) return toast(`Нужно ${n.p} ${n.cur}`);
-  const to=(forNick||'').trim().toLowerCase()||S.me;
-  if(to!==S.me&&!S.users[to]) return toast('Получатель не найден');
-  const iid=uid();
-  if(!await upd('users/'+S.me,{[key]:me[key]-n.p})) return;
-  if(!await put('items/'+iid,{id:iid,kind:'nft',gid:n.id,name:n.n,owner:to,creator:to===S.me?'shop':S.me,ts:Date.now(),listed:false,price:0,cur:n.cur})){ await upd('users/'+S.me,{[key]:me[key]}); return; }
-  toast(to===S.me?`Куплено: ${n.n}`:`NFT «${n.n}» подарен @${to}`);
-}
-async function listItem(id,price){
-  const it=S.items[id];
-  if(!it||it.owner!==S.me) return;
-  if(!canSell(it)) return toast(it.kind==='gift'?'Подарок можно продать только первые 7 дней':'NFT можно продать через 7 дней после покупки');
-  const p=Math.floor(+price);
-  if(!(p>0)) return toast('Укажите цену');
-  if(await upd('items/'+id,{listed:true,price:p})) toast('Выставлено на продажу');
-}
-async function unlistItem(id){
-  const it=S.items[id];
-  if(it&&it.owner===S.me&&await upd('items/'+id,{listed:false,price:0})) toast('Снято с продажи');
-}
-async function buyItem(id){
-  const it=S.items[id], me=cur();
-  if(!it||!it.listed||!me) return toast('Предмет недоступен');
-  if(it.owner===S.me) return toast('Это ваш предмет');
-  if(!canSell(it)) return toast('Срок продажи истёк');
-  const key=it.cur===MIS?'mis':'bal';
-  if((me[key]||0)<it.price) return toast(`Нужно ${it.price} ${it.cur}`);
-  const seller=it.owner, sp=it.price;
-  if(!await upd('users/'+S.me,{[key]:me[key]-sp})) return;
-  await upd('users/'+seller,{[key]:((S.users[seller]||{})[key]||0)+sp});
-  await upd('items/'+id,{owner:S.me,listed:false,price:0});
-  toast(`Куплено: ${it.name}`);
-}
-async function transferItem(id,to){
-  const it=S.items[id], n=(to||'').trim().toLowerCase();
-  if(!it||it.owner!==S.me) return;
-  if(!canTransfer(it)) return toast('NFT можно передать через 7 дней после покупки');
-  if(it.listed) return toast('Сначала снимите с продажи');
-  if(!S.users[n]||n===S.me) return toast('Получатель не найден');
-  if(await upd('items/'+id,{owner:n})) toast(`Передано @${n}`);
-}
-function marketPage(){
-  const mine=Object.values(S.items).filter(i=>i.owner===S.me).sort((a,b)=>b.ts-a.ts);
-  const sale=Object.values(S.items).filter(i=>i.listed&&i.owner!==S.me&&canSell(i));
-  const shop=arr=>arr.map(n=>`<div class="row" style="justify-content:space-between;padding:8px 0"><div class="row" style="gap:10px">${giftSVG(n.id,48)}<div><b>${esc(n.n)}</b><div class="muted">${n.p} ${n.cur}</div></div></div><button data-a="buynft" data-id="${n.id}">Купить</button></div>`).join('');
-  const mineHTML=mine.length?mine.map(it=>{
-    const act=it.listed?`<div class="row" style="margin-top:6px"><button class="ghost" data-a="unlist" data-id="${esc(it.id)}">Снять с продажи</button><span class="muted">${it.price} ${it.cur}</span></div>`
-      :(canSell(it)?`<form data-form="list" data-id="${esc(it.id)}" class="row" style="margin-top:6px"><input name="price" type="number" min="1" placeholder="Цена, ${it.cur}" style="width:150px"><button>Продать</button></form>`:'');
-    const tr=(canTransfer(it)&&!it.listed)?`<form data-form="transfer_nft" data-id="${esc(it.id)}" class="row" style="margin-top:6px"><input name="to" placeholder="Никнейм получателя" autocomplete="off" style="width:190px"><button class="ghost">Передать</button></form>`:'';
-    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:10px">${giftSVG(it.gid,44)}<div style="flex:1;min-width:0"><b>${esc(it.name)}</b><span class="tag">${it.kind==='gift'?'подарок':'NFT'}</span><div class="muted">${itemStatus(it)}</div></div></div>${act}${tr}</div>`;
-  }).join(''):'<p class="muted">У вас пока нет подарков и NFT.</p>';
-  const saleHTML=sale.length?sale.map(it=>`<div class="row" style="justify-content:space-between;padding:8px 0"><div class="row" style="gap:10px">${giftSVG(it.gid,44)}<div><b>${esc(it.name)}</b><div class="muted">от @${esc(it.owner)}</div></div></div><button data-a="buyitem" data-id="${esc(it.id)}">${it.price} ${it.cur}</button></div>`).join(''):'<p class="muted">Сейчас ничего не продаётся.</p>';
-  return `${pageHead('Маркет')}<div class="page">
-  <div class="pcard"><div class="pbody"><b>Магазин NFT</b>
-    <input id="nftFor" placeholder="Ник друга, чтобы подарить NFT (пусто = себе)" autocomplete="off" style="margin:8px 0 4px">
-    <p class="muted" style="margin:6px 0 4px">Простые NFT покупаются только за ${CUR}. Премиум NFT покупаются только за ${MIS}. Продавать и передавать NFT можно через 7 дней после покупки.</p>
-    <div class="muted" style="margin-top:8px">Простые, за ${CUR}</div>${shop(NFT_SIMPLE)}
-    <div class="muted" style="margin-top:8px">Премиум, за ${MIS}</div>${shop(NFT_PREM)}
-  </div></div>
-  <div class="pcard"><div class="pbody"><b>Мои подарки и NFT</b>
-    <p class="muted" style="margin:6px 0 4px">Подарок можно продать только в первые 7 дней после получения. NFT можно продать и передать только через 7 дней после покупки.</p>
-    ${mineHTML}</div></div>
-  <div class="pcard"><div class="pbody"><b>Продаётся у других</b>${saleHTML}</div></div>
-</div>`;
-}
-
-// ---- map ----
-const MAP_W=360, MAP_H=180;
-function mapSVG(lat,lon,interactive){
-  const x=(num(lon)+180)/360*MAP_W, y=(90-num(lat))/180*MAP_H;
-  let grid='';
-  for(let i=1;i<6;i++) grid+=`<line x1="${i*MAP_W/6}" y1="0" x2="${i*MAP_W/6}" y2="${MAP_H}" stroke="#2b3a4c"/>`;
-  for(let i=1;i<3;i++) grid+=`<line x1="0" y1="${i*MAP_H/3}" x2="${MAP_W}" y2="${i*MAP_H/3}" stroke="#2b3a4c"/>`;
-  return `<svg class="mapsvg" viewBox="0 0 ${MAP_W} ${MAP_H}" ${interactive?'data-a="pinmap"':''}><rect width="${MAP_W}" height="${MAP_H}" rx="10" fill="#0f1e2d"/>${grid}${lat==null?'':`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#f87171"/>`}</svg>`;
-}
-const osm=(lat,lon)=>`https://www.openstreetmap.org/?mlat=${num(lat)}&mlon=${num(lon)}#map=6/${num(lat)}/${num(lon)}`;
-function locHTML(loc){
-  return `${mapSVG(loc.lat,loc.lon,false)}<div class="muted" style="margin-top:4px;display:flex;align-items:center;gap:4px">${icon('pin',14)} ${num(loc.lat)}, ${num(loc.lon)} · <a href="${osm(loc.lat,loc.lon)}" target="_blank" rel="noopener" style="color:var(--acc);display:inline-flex;align-items:center;gap:2px">открыть карту ${icon('ext',12)}</a></div>`;
-}
-function pinAt(e,el){
-  const r=el.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*MAP_W, y=(e.clientY-r.top)/r.height*MAP_H;
-  S.draftLoc={lat:+(90-y/MAP_H*180).toFixed(4),lon:+(x/MAP_W*360-180).toFixed(4)};
-  renderMain();
-}
-async function saveLoc(){ if(S.draftLoc&&await upd('users/'+S.me,{loc:S.draftLoc})){S.draftLoc=null;toast('Точка сохранена')} }
-async function rmLoc(){ if(await upd('users/'+S.me,{loc:null})) toast('Точка скрыта'); }
-async function shareLoc(){
-  const l=S.draftLoc||(cur()||{}).loc;
-  if(!l) return toast('Сначала поставьте точку');
-  const c=chatOf(S.active);
-  if(!c||c.type!=='dm') return toast('Откройте личный чат');
-  await post(c,{loc:{lat:num(l.lat),lon:num(l.lon)}});
-  toast('Геопозиция отправлена');
-}
-function mapPage(){
-  const me=cur()||{};
-  const pin=S.draftLoc||me.loc||null;
-  const people=Object.values(S.users).filter(u=>u.loc&&u.nick!==S.me);
-  return `${pageHead('Места')}<div class="page">
-  <div class="pcard"><div class="pbody">
-    <b>Моё местоположение</b>
-    <p class="muted" style="margin-top:6px">Нажмите на карту, чтобы поставить точку. Сохраните её, чтобы её видели другие, или отправьте в текущий личный чат.</p>
-    <div style="margin-top:10px">${mapSVG(pin?pin.lat:null,pin?pin.lon:null,true)}</div>
-    <div class="muted" style="margin-top:8px">${pin?`${num(pin.lat)}, ${num(pin.lon)}${S.draftLoc?' (не сохранено)':''}`:'Точка не выбрана'}</div>
-    <div class="row" style="margin-top:10px">
-      <button data-a="saveloc" ${S.draftLoc?'':'disabled'}>Сохранить точку</button>
-      <button class="ghost" data-a="shareloc">${icon('send',16)}В чат</button>
-      ${me.loc?'<button class="danger" data-a="rmloc">Скрыть</button>':''}
-    </div>
-  </div></div>
-  <div class="pcard"><div class="pbody"><b>Люди на карте (${people.length})</b>
-    ${people.length?people.map(u=>`<div class="row" style="margin-top:10px;justify-content:space-between"><div class="item" style="padding:0" data-a="dm" data-n="${esc(u.nick)}">${av(u.nick,'sm')}<div class="tx"><div class="nm">${esc(u.name||u.nick)}</div><div class="pv">${num(u.loc.lat)}, ${num(u.loc.lon)}</div></div></div><a class="muted" href="${osm(u.loc.lat,u.loc.lon)}" target="_blank" rel="noopener" style="display:inline-flex">${icon('ext',16)}</a></div>`).join(''):'<p class="muted" style="margin-top:8px">Пока никто не поделился точкой.</p>'}
-  </div></div></div>`;
-}
-
-// ---- NEX card: number and CVC are encrypted with this user's own key ----
-const cardNum=()=>{let s='9';for(let i=0;i<15;i++)s+=Math.random()*10|0;return s};
-const fmtNum=n=>n.replace(/(.{4})/g,'$1 ').trim();
-async function issueCard(){
-  const me=cur();
-  if(!KEYS[S.me]||!(me&&me.pub)) return toast('Ключи загружаются, попробуйте через секунду');
-  const y=(new Date().getFullYear()+4)%100, m=(Math.random()*12|0)+1;
-  const c={num:cardNum(),exp:String(m).padStart(2,'0')+'/'+String(y).padStart(2,'0'),cvc:String(100+(Math.random()*900|0))};
-  try{
-    const k=await sharedKey(S.me);
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,TE.encode(JSON.stringify(c)));
-    const enc=b64(ct);
-    if(await upd('users/'+S.me,{card:{enc,iv:b64(iv)},cardFrozen:false})){S.myCard=c;S.cardFor=enc;toast('Карта выпущена');renderMain()}
-  }catch(e){toast('Не удалось выпустить карту')}
-}
-async function loadCard(){
-  const me=cur();
-  if(!me||!me.card||!KEYS[S.me]||!me.pub) return;
-  if(S.cardFor===me.card.enc) return;
-  S.cardFor=me.card.enc;
-  try{
-    const k=await sharedKey(S.me);
-    S.myCard=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(me.card.iv)},k,unb64(me.card.enc))));
-  }catch(e){ S.myCard=null; }
-  if(S.tab==='bank') renderMain();
-}
-async function freezeCard(){ const me=cur(); if(me) await upd('users/'+S.me,{cardFrozen:!me.cardFrozen}); }
-
-// ---- pages ----
-// витрина подарков и NFT в профиле
-function showcase(n){
-  const its=Object.values(S.items).filter(i=>i.owner===n).sort((a,b)=>b.ts-a.ts);
-  if(!its.length) return '<p class="muted" style="margin-top:8px">Подарков и NFT пока нет</p>';
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px">${its.map(i=>`<div style="background:var(--side2);border-radius:12px;padding:8px;text-align:center;font-size:12px">${giftSVG(i.gid,48)}<div style="margin-top:4px">${esc(i.name)}</div><div class="muted">${i.kind==='gift'?'подарок':'NFT'}${i.creator&&i.creator!=='shop'&&i.creator!==n?' от @'+esc(i.creator):''}</div></div>`).join('')}</div>`;
-}
-function walletPage(){
-  const me=cur()||{bal:0,mis:0};
-  return `${pageHead('Кошелёк')}<div class="page">
-  <div class="pcard"><div class="pbody">
-    <div class="muted">${CUR}</div><div class="bal">${me.bal||0} ${CUR}</div>
-    <div class="muted" style="margin-top:8px">${MIS} · внутренний токен</div><div class="mis">${me.mis||0} ${MIS}</div>
-    <p class="muted" style="margin-top:8px">${MIS} — внутренний токен NEXUS, не настоящая криптовалюта: без вывода и без внешнего курса. Курс обмена: 1 ${CUR} = ${MIS_RATE} ${MIS}.</p>
-  </div></div>
-  <div class="pcard"><div class="pbody"><b>Обмен ${CUR} → ${MIS}</b>
-    <form data-form="exchange" class="field"><input name="amt" type="number" min="1" placeholder="Сколько ${CUR} обменять" required><button>Обменять</button></form></div></div>
-  <div class="pcard"><div class="pbody"><b>Перевод по никнейму</b>
-    <form data-form="transfer" class="field"><input name="to" placeholder="Никнейм получателя" autocomplete="off" required>
-    <select name="cur"><option value="${CUR}">${CUR}</option><option value="${MIS}">${MIS}</option></select>
-    <input name="amt" type="number" min="1" placeholder="Сумма" required><button>Отправить</button></form></div></div>
-  </div>`;
-}
-function bankPage(){
-  const me=cur()||{};
-  if(!me.card) return `${pageHead('Карта NEX')}<div class="page"><div class="pcard"><div class="pbody"><b>У вас пока нет карты NEX</b><p class="muted" style="margin:6px 0 12px">Внутренняя карта для хранения и переводов ${CUR}. Номер и CVC зашифрованы и видны только на этом устройстве.</p><button data-a="issuecard">Выпустить карту</button></div></div></div>`;
-  const c=S.myCard;
-  const shown=c?(S.showCard?fmtNum(c.num):'•••• •••• •••• '+c.num.slice(-4)):'Загрузка…';
-  return `${pageHead('Карта NEX')}<div class="page">
-  <div class="pcard"><div class="pbody">
-    <div class="nxcard ${me.cardFrozen?'frozen':''}">
-      <div class="row" style="justify-content:space-between"><b>NEX Card</b><span class="row" style="gap:4px">${me.cardFrozen?icon('snow',16)+' заморожена':'активна'}</span></div>
-      <div class="cnum">${shown}</div>
-      <div class="row" style="justify-content:space-between;margin-top:14px"><span>${esc(noEmoji(me.name||S.me))}</span><span>${c?esc(c.exp):'--/--'}</span></div>
-      ${S.showCard&&c?`<div style="margin-top:6px">CVC ${esc(c.cvc)}</div>`:''}
-      <div style="color:#e2e8f0;margin-top:8px;font-size:12px">Внутренняя карта NEX, не банковская</div>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button class="ghost" data-a="showcard">${S.showCard?'Скрыть':'Показать'} номер</button>
-      <button class="ghost" data-a="freezecard">${me.cardFrozen?'Разморозить':'Заморозить'}</button>
-      <button class="ghost" data-a="issuecard">Перевыпустить</button>
-    </div>
-    <p class="muted" style="margin-top:10px">Баланс: ${me.bal||0} ${CUR}. С замороженной карты переводы не отправляются.</p>
-  </div></div>
-  <div class="pcard"><div class="pbody"><b>Перевод ${CUR} с карты</b>
-    <form data-form="transfer" class="field"><input name="to" placeholder="Никнейм получателя" autocomplete="off" required><input name="amt" type="number" min="1" placeholder="Сумма, ${CUR}" required><button>Перевести</button></form>
-  </div></div></div>`;
-}
-function premPage(){
-  const me=cur()||{bal:0};
-  return `${pageHead('Premium')}<div class="page"><div class="pcard" style="text-align:center">
-  <div style="margin:18px auto 0;display:flex;justify-content:center">${icon('star',56,'prem-big')}</div>
-  <h2 style="margin:8px 0">NEXUS Premium</h2>
-  <ul style="text-align:left;margin:12px auto;max-width:320px;line-height:1.8">
-    <li>Золотой значок и имя</li><li>Скидка 20% на подарки</li><li>Приоритетная доставка сообщений</li></ul>
-  ${me.premium?`<button disabled>${icon('check',16)}Активен</button>`:`<button data-a="buyprem">Оформить за ${PREM_PRICE} ${CUR}/мес</button>`}
-  <div class="muted" style="margin:10px 0 16px">У вас: ${me.bal||0} ${CUR}</div></div></div>`;
-}
-function profilePage(){
-  const me=cur()||{};
-  return `${pageHead('Профиль')}<div class="page"><div class="pcard">
-  <div class="pbody">
-    <div class="row" style="align-items:flex-end;gap:12px">${av(S.me,'xl')}<button class="ghost" data-a="pickavatar">Аватар</button><button class="ghost" data-a="rmavatar">Убрать</button></div>
-    <form data-form="profile" class="field">
-      <label>Имя</label><input name="name" value="${esc(me.name||'')}" maxlength="40">
-      <label>О себе</label><textarea name="bio" rows="3" maxlength="160">${esc(me.bio||'')}</textarea>
-      <label>Город</label><input name="city" value="${esc(me.city||'')}" maxlength="40">
-      <label>Статус</label><input name="status" value="${esc(me.status||'')}" maxlength="60">
-      <label>Сайт (начинается с https://)</label><input name="site" value="${esc(me.site||'')}" maxlength="120">
-      <button>Сохранить</button></form>
-    <div class="muted" style="margin-top:14px">Мои подарки и NFT</div>${showcase(S.me)}
-    <div class="row" style="margin-top:14px"><span class="muted">@${esc(S.me)}</span><button class="danger" data-a="logout" style="margin-left:auto">${icon('logout',16)}Выйти</button></div>
-  </div></div>
-  <input type="file" accept="image/*" id="favatar" class="hidden" data-file="avatar">
-  </div>`;
-}
-function infoCards(u){
-  const rows=[];
-  if(u.city) rows.push([icon('pin',14)+' Город',esc(noEmoji(u.city))]);
-  if(u.status) rows.push([icon('chat',14)+' Статус',esc(noEmoji(u.status))]);
-  if(u.site&&/^https:\/\/[^\s"'<>]+$/.test(u.site)) rows.push([icon('ext',14)+' Сайт',`<a href="${esc(u.site)}" target="_blank" rel="noopener">${esc(u.site.replace('https://',''))}</a>`]);
-  if(!rows.length) return '';
-  return `<div class="infos">${rows.map(([t,v])=>`<div class="info"><div class="muted" style="display:flex;align-items:center;gap:4px">${t}</div><div>${v}</div></div>`).join('')}</div>`;
-}
-function userPage(n){
-  const u=S.users[n];
-  if(!u) return `${pageHead('Профиль')}<div class="empty">Пользователь не найден</div>`;
-  return `${pageHead('Профиль')}<div class="page"><div class="pcard">
-  <div class="pbody">
-    <div class="row" style="align-items:flex-end">${av(n,'xl')}</div>
-    <h2 style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${esc(noEmoji(u.name||n))} ${u.premium?`<span class="prem">${icon('star',18)}</span>`:''}${u.test?'<span class="tag">тест</span>':''}</h2>
-    <div class="muted">@${esc(n)}</div>
-    ${u.bio?`<p style="margin-top:10px">${esc(noEmoji(u.bio))}</p>`:''}${infoCards(u)}
-    <div class="row" style="margin-top:14px"><button data-a="dm" data-n="${esc(n)}">${icon('chat',16)}Написать</button><button class="ghost" data-a="giftto" data-n="${esc(n)}">${icon('gift',16)}Подарить</button></div>
-    <div class="muted" style="margin-top:14px">Подарки и NFT</div>${showcase(n)}
-  </div></div></div>`;
-}
-function adminPage(){
-  const rows=Object.values(S.users).map(x=>`<tr>
-    <td>@${esc(x.nick)}${isAdmin(x.nick)?` ${icon('shield',14)}`:''}${x.premium?` ${icon('star',14)}`:''}${x.test?'<span class="tag">тест</span>':''}</td>
-    <td>${x.bal||0} ${CUR}<br>${x.mis||0} ${MIS}</td>
-    <td>${x.banned?'<span style="color:var(--bad)">бан</span>':'ok'}</td>
-    <td><button class="ghost" data-a="give" data-n="${esc(x.nick)}">+1000 ${CUR}</button><button class="ghost" data-a="givemis" data-n="${esc(x.nick)}">+10000 ${MIS}</button><button class="ghost" data-a="prem" data-n="${esc(x.nick)}">Premium</button>${x.test?`<button class="ghost" data-a="loginas" data-n="${esc(x.nick)}">Войти</button>`:''}${isAdmin(x.nick)?'':`<button class="danger" data-a="ban" data-n="${esc(x.nick)}">${x.banned?'Разбан':'Бан'}</button>`}</td>
-  </tr>`).join('');
-  return `${pageHead('Админ')}<div class="page">
-  <div class="pcard"><div class="pbody"><b>Тестирование</b>
-    <p class="muted" style="margin:6px 0 10px">Создаёт три тестовых профиля (test_anna, test_boris, test_clara) с паролем test123456. Ключи шифрования сохраняются в этом браузере, поэтому можно войти и писать между ними. Фото не используются.</p>
-    <div class="row"><button data-a="seedtests">Создать тест-профили</button></div>
-    <p class="muted" style="margin:14px 0 8px">Проиграть анимацию подарка:</p>
-    <div class="gifts" style="padding:0">${GIFTS.map(g=>`<button class="ghost" data-a="playgift" data-g="${g.id}">${giftSVG(g.id,40)}${g.n}</button>`).join('')}</div>
-  </div></div>
-  <div class="pcard"><div class="pbody"><b>Пользователи (${Object.keys(S.users).length})</b>
-  <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Ник</th><th>Баланс</th><th>Статус</th><th></th></tr>${rows}</table></div>
-  <p class="muted" style="margin-top:10px">Новости: откройте канал NEXUS Official и напишите.</p></div></div></div>`;
-}
-async function seedTests(){
-  if(!isAdmin(S.me)) return;
-  const list=[['test_anna','Тест Анна'],['test_boris','Тест Борис'],['test_clara','Тест Клара']];
-  const h=await sha('test123456');
-  let made=0;
-  for(const [nick,name] of list){
-    if(S.users[nick]) continue;
-    const kp=await crypto.subtle.generateKey(EC,true,['deriveKey','deriveBits']);
-    const j={priv:await crypto.subtle.exportKey('jwk',kp.privateKey),pub:await crypto.subtle.exportKey('jwk',kp.publicKey)};
-    try{localStorage.setItem('nexus_key_'+nick,JSON.stringify(j))}catch(e){}
-    if(await put('users/'+nick,{...makeUser(nick,name,h),bal:1000,mis:500,test:true,pub:JSON.stringify(j.pub),bio:'Тестовый профиль',status:'тест',city:'Тест'})) made++;
-  }
-  toast(made?`Создано профилей: ${made}. Пароль: test123456`:'Тест-профили уже есть');
-}
-function loginAs(n){ if(!S.users[n]||!S.users[n].test) return; enter(n); }
-
-// ---- layout ----
-function renderAll(){
-  const logged=!!S.me;
-  $('auth').classList.toggle('hidden',logged);
-  $('app').classList.toggle('hidden',!logged);
-  $('bnav').classList.toggle('hidden',!logged);
-  if(!logged){renderAuth();return}
-  renderSide(); renderMain();
-  $('app').classList.toggle('open',S.open);
-}
-function renderSide(){
-  if(!S.me) return;
-  const me=cur()||{bal:0,mis:0,name:S.me};
-  $('sh').innerHTML=`${av(S.me,'sm')}<div style="flex:1;min-width:0"><b>${esc(noEmoji(me.name||S.me))}</b><div class="muted">@${esc(S.me)} · ${me.bal||0} ${CUR} · ${me.mis||0} ${MIS}</div></div><div class="logo" style="font-size:15px">NEXUS</div>`;
-  const tabs=[['chats','Чаты','chat'],['wallet','Кошелёк','wallet'],['bank','Карта NEX','card'],['market','Маркет','coin'],['map','Места','pin'],['prem','Premium','star'],['profile','Профиль','user']];
-  if(isAdmin(S.me)) tabs.push(['admin','Админ','shield']);
-  const html=tabs.map(([t,l,i])=>`<button class="${S.tab===t?'on':''}" data-a="nav" data-t="${t}">${icon(i,18)}<span>${l}</span></button>`).join('');
-  $('tr').innerHTML=html;
-  $('bnav').innerHTML=tabs.map(([t,l,i])=>`<button class="${S.tab===t?'on':''}" data-a="nav" data-t="${t}">${icon(i,22)}<span>${l}</span></button>`).join('');
-  renderList();
-}
-function renderMain(){
-  if(!S.me) return;
-  if(S.tab==='chats'){
-    const c=chatOf(S.active);
-    if(!c){
-      $('main').innerHTML=`<div class="head"><button class="icon back" data-a="back">${icon('back',22)}</button><div class="tt"><b>NEXUS</b></div></div><div class="empty" style="margin:auto">Выберите чат или найдите человека по никнейму</div>`;
-      return;
-    }
-    buildChat(c); renderMsgs(); return;
-  }
-  let html;
-  if(S.tab==='wallet') html=walletPage();
-  else if(S.tab==='bank'){ loadCard(); html=bankPage(); }
-  else if(S.tab==='market') html=marketPage();
-  else if(S.tab==='map') html=mapPage();
-  else if(S.tab==='prem') html=premPage();
-  else if(S.tab==='admin'&&isAdmin(S.me)) html=adminPage();
-  else if(S.tab==='user'&&S.viewUser) html=userPage(S.viewUser);
-  else html=profilePage();
-  $('main').innerHTML=html;
-}
-function buildChat(c){
-  const sub=c.type==='dm'?`@${esc(c.peer)} · <span style="display:inline-flex;align-items:center;gap:3px">${icon('lock',12)}сквозное шифрование</span>`:c.type==='official'?'канал · пишут админы':'только вы';
-  const avatar=c.type==='dm'?`<div data-a="user" data-n="${esc(c.peer)}" style="cursor:pointer;display:flex">${av(c.peer,'sm')}</div>`
-    :`<div class="av sm" style="background:${c.type==='official'?'linear-gradient(135deg,var(--acc),var(--acc2))':'#3b4d61'}">${c.type==='official'?'N':icon('saved',18)}</div>`;
-  const canWrite=c.type!=='official'||isAdmin(S.me);
-  $('main').innerHTML=`<div class="head"><button class="icon back" data-a="back">${icon('back',22)}</button>${avatar}
-    <div class="tt" ${c.type==='dm'?`data-a="user" data-n="${esc(c.peer)}" style="cursor:pointer"`:''}><b>${esc(noEmoji(c.title))}</b><span class="muted">${sub}</span></div></div>
-    <div id="msgs"></div>
-    <div id="gslot">${S.giftOpen&&c.type==='dm'?giftsHTML():''}</div>
-    ${canWrite?`<div class="composer"><button class="ghost icon" data-a="photo" title="Фото">${icon('photo',22)}</button>${c.type==='dm'?`<button class="ghost icon" data-a="togglegift" title="Подарок">${icon('gift',22)}</button>`:''}<textarea id="txt" rows="1" placeholder="Сообщение (только текст без смайликов)"></textarea><button data-a="send">${icon('send',20)}</button></div>`
-    :'<div class="composer muted" style="justify-content:center">В канал пишут только админы</div>'}
-    <input type="file" id="fphoto" accept="image/*" class="hidden" data-file="photo">`;
-}
-
-// ---- events ----
-document.addEventListener('click',async e=>{
+// ---- события ----
+A.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   const d=b.dataset;
   switch(d.a){
-    case 'authmode': S.authMode=d.m; S.authErr=''; renderAuth(); break;
-    case 'nav': S.tab=d.t; S.viewUser=null; S.giftOpen=false; S.open=d.t!=='chats'; renderAll(); break;
-    case 'chat': openChat(d.c); break;
-    case 'dm': openDM(d.n,false); break;
-    case 'giftto': openDM(d.n,true); break;
-    case 'user': openUser(d.n); break;
-    case 'back': S.open=false; if(S.tab==='user') S.tab='chats'; renderAll(); break;
-    case 'send': sendText(); break;
-    case 'photo': $('fphoto')&&$('fphoto').click(); break;
-    case 'togglegift': S.giftOpen=!S.giftOpen; { const gs=$('gslot'); if(gs) gs.innerHTML=S.giftOpen?giftsHTML():''; } break;
-    case 'gift': sendGift(d.g); break;
-    case 'del': delMsg(d.id); break;
-    case 'buyprem': buyPrem(); break;
-    case 'buynft': buyNft(d.id, ($('nftFor')||{}).value); break;
-    case 'buyitem': buyItem(d.id); break;
-    case 'unlist': unlistItem(d.id); break;
-    case 'pickavatar': $('favatar')&&$('favatar').click(); break;
-    case 'rmavatar': upd('users/'+S.me,{avatar:''}); break;
-    case 'logout': logout(); break;
-    case 'pinmap': pinAt(e,b); break;
-    case 'saveloc': saveLoc(); break;
-    case 'rmloc': rmLoc(); break;
-    case 'shareloc': shareLoc(); break;
-    case 'issuecard': issueCard(); break;
-    case 'freezecard': freezeCard(); break;
-    case 'showcard': S.showCard=!S.showCard; renderMain(); break;
-    case 'give': await upd('users/'+d.n,{bal:((S.users[d.n]||{}).bal||0)+1000}); toast(`+1000 ${CUR} → @${d.n}`); break;
-    case 'givemis': await upd('users/'+d.n,{mis:((S.users[d.n]||{}).mis||0)+10000}); toast(`+10000 ${MIS} → @${d.n}`); break;
-    case 'prem': upd('users/'+d.n,{premium:!(S.users[d.n]||{}).premium}); break;
-    case 'ban': upd('users/'+d.n,{banned:!(S.users[d.n]||{}).banned}); break;
-    case 'seedtests': seedTests(); break;
-    case 'loginas': loginAs(d.n); break;
-    case 'playgift': { const g=GIFTS.find(x=>x.id===d.g); if(g) celebrate(giftSVG(g.id,160),g.id); break; }
+    case 'mode': S.authMode=d.m; S.authErr=''; render(); break;
+    case 'tab': S.tab=d.t; S.viewUser=null; S.showGifts=false; if(d.t==='profile') S.viewUser=S.uid; render(); break;
+    case 'back': S.tab='chats'; S.chat=null; render(); break;
+    case 'openchat': S.chat=d.c; S.tab='chat'; await loadMsgs(); render(); break;
+    case 'opendm': await openDM(d.id); break;
+    case 'gifts': S.showGifts=!S.showGifts; render(); break;
+    case 'gift': await sendGift(d.g); break;
+    case 'buynft': await buyNft(d.id); break;
+    case 'buyitem': if(await rpc('buy_item',{p_item:d.id})){await refreshMe();await loadItems();toast('Куплено');render()} break;
+    case 'unlist': if(await rpc('unlist_item',{p_item:d.id})){await loadItems();render()} break;
+    case 'logout': await sb.auth.signOut(); break;
   }
 });
-document.addEventListener('submit',e=>{
+A.addEventListener('submit',async e=>{
   e.preventDefault();
-  const f=e.target, v=Object.fromEntries(new FormData(f));
-  switch(f.dataset.form){
-    case 'auth': if(S.authMode==='reg') register(v); else login(v); break;
-    case 'transfer': sendTransfer(v); break;
-    case 'exchange': exchangeMis(v); break;
-    case 'profile': saveProfile(v); break;
-    case 'list': listItem(f.dataset.id, v.price); break;
-    case 'transfer_nft': transferItem(f.dataset.id, v.to); break;
+  const f=e.target, k=f.dataset.f;
+  if(k==='auth') return doAuth(f);
+  if(k==='send'){const t=noEmoji(f.text.value).trim(); f.text.value=''; if(t) sendData({text:t}); return}
+  if(k==='list'){
+    const p=Math.floor(+f.price.value); if(!(p>0)) return toast('Укажите цену');
+    if(await rpc('list_item',{p_item:f.dataset.id,p_price:p})){await loadItems();render();toast('Выставлено на продажу')}
+    return;
+  }
+  if(k==='transfer'){
+    const to=await idOf(f.to.value); if(!to) return toast('Получатель не найден');
+    if(await rpc('transfer_item',{p_item:f.dataset.id,p_to:to})){await loadItems();render();toast('Передано')}
+    return;
+  }
+  if(k==='transfer_money'){
+    const to=await idOf(f.to.value); if(!to) return toast('Получатель не найден');
+    if(await rpc('transfer_money',{p_to:to,p_cur:f.cur.value,p_amt:Math.floor(+f.amt.value)})){await refreshMe();render();toast('Отправлено')}
+    return;
+  }
+  if(k==='exchange'){
+    if(await rpc('exchange_mis',{p_amt:Math.floor(+f.amt.value)})){await refreshMe();render();toast('Обменяно')}
+    return;
+  }
+  if(k==='profile'){
+    const {error}=await sb.from('profiles').update({name:noEmoji(f.dname.value).trim().slice(0,40)||S.me.nick,bio:noEmoji(f.bio.value).slice(0,160)}).eq('id',S.uid);
+    if(error) toast(error.message); else {await refreshMe();render();toast('Сохранено')}
+    return;
+  }
+  if(k==='grant'){
+    if(await rpc('admin_grant',{p_nick:f.nick.value.trim().toLowerCase(),p_cur:f.cur.value,p_amt:Math.floor(+f.amt.value)})) toast('Выдано');
   }
 });
-document.addEventListener('keydown',e=>{
-  if(e.target.id==='txt'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendText()}
-});
-document.addEventListener('input',e=>{
+A.addEventListener('input',e=>{
   const t=e.target;
-  if(t.matches&&t.matches('input:not([type=password]):not([type=file]),textarea')){
+  if(t.id==='q'){search(t.value);return}
+  if(t.tagName==='INPUT'&&t.type!=='password'||t.tagName==='TEXTAREA'){
     const v=noEmoji(t.value);
     if(v!==t.value){t.value=v;toast('Смайлики запрещены: только текст и рисунки')}
   }
-  if(t.id==='q'){S.search=t.value.trim().toLowerCase();renderList()}
 });
-document.addEventListener('change',async e=>{
-  const f=e.target;
-  if(!f.dataset||!f.dataset.file||!f.files||!f.files[0]) return;
-  const file=f.files[0]; f.value='';
-  try{
-    if(f.dataset.file==='avatar'){ if(await upd('users/'+S.me,{avatar:await toImg(file,256,256,'cover',0.85)})) toast('Аватар обновлён'); }
-    else if(f.dataset.file==='photo'){ await sendPhoto(file); }
-  }catch(err){toast('Не удалось обработать картинку')}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.form&&e.target.form.dataset.f==='send'){
+    e.preventDefault(); e.target.form.requestSubmit();
+  }
 });
 
-// ---- animations (drawn art only) ----
-function celebrate(artHTML,kind){
-  const o=document.createElement('div');o.className='ov';
-  const cols=['#2aa3ef','#7c5cff','#f5c542','#4ade80','#f87171','#f0abfc'];
-  let h=`<div class="big ${esc(kind||'')}">${artHTML}</div>`;
-  for(let i=0;i<50;i++) h+=`<span class="conf" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${Math.random()*.6}s"></span>`;
-  o.innerHTML=h;document.body.appendChild(o);setTimeout(()=>o.remove(),2800);
-}
-
-// ---- live sync (shared database) ----
-function startSync(){
-  if(!DB){setConn('Нет подключения к серверу. Откройте страницу из Claude.');return}
-  setConn('Подключение…');
-  DB.collection('users').onSnapshot(s=>{
-    const o={}; s.docs.forEach(d=>{const x=d.data(); if(x&&x.nick) o[x.nick]=x});
-    S.users=o; S.loaded=true; setConn('');
-    if(S.me&&!KEYS[S.me]) ensureKeys(S.me).catch(()=>{});
-    if(!S.me) return;
-    renderSide();
-    if(S.tab!=='chats'&&!isTyping()) renderMain();
-  });
-  DB.collection('chats').onSnapshot(s=>{
-    const o={}; s.docs.forEach(d=>{const x=d.data(); if(x&&x.id) o[x.id]=x});
-    S.chats=o; renderList();
-  });
-  DB.collection('messages').onSnapshot(s=>{
-    const o={};
-    s.docs.forEach(d=>{const x=d.data(); if(x&&x.chatId){(o[x.chatId]=o[x.chatId]||[]).push(x)}});
-    for(const k in o) o[k].sort((a,b)=>a.ts-b.ts);
-    S.msgs=o; decryptAll(); renderList();
-    if(S.tab==='chats') renderMsgs();
-  });
-  DB.collection('items').onSnapshot(s=>{
-    const o={}; s.docs.forEach(d=>{const x=d.data(); if(x&&x.id) o[x.id]=x});
-    S.items=o; if(S.me&&['market','user','profile'].includes(S.tab)&&!isTyping()) renderMain();
-  });
-}
-renderAll();
-(async()=>{
-  let db=null;
-  try{ db=(typeof claude!=='undefined')?await claude.use('db'):null }catch(e){ db=null }
-  DB=db;
-  startSync();
-  renderAll();
-})();
+// ---- запуск ----
+render();
+sb.auth.onAuthStateChange((ev,session)=>{
+  if(session){enter(session.user.id)}
+  else{S.uid=null;S.me=null;render()}
+});
 </script>
 </body>
 </html>
